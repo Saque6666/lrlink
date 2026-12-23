@@ -1,8 +1,8 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>LRLink — POD-to-Payment Dashboard</title>
-<style>body{font-family:system-ui,sans-serif;margin:20px;max-width:1100px}input,select,button{padding:8px;margin:3px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:7px;text-align:left}.card{display:inline-block;border:1px solid #ccc;border-radius:10px;padding:12px;margin:5px;min-width:140px}.overdue{color:#b00020;font-weight:700}.warn{color:#b26a00;font-weight:700}pre{white-space:pre-wrap;background:#f6f6f6;padding:10px}</style></head>
+<style>body{font-family:system-ui,sans-serif;margin:20px;max-width:1100px;line-height:1.5} @media(max-width:700px){table{display:block;overflow-x:auto}input{width:92%}}input,select,button{padding:8px;margin:3px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:7px;text-align:left}.card{display:inline-block;border:1px solid #ccc;border-radius:10px;padding:12px;margin:5px;min-width:140px}.overdue{color:#b00020;font-weight:700}.warn{color:#b26a00;font-weight:700}pre{white-space:pre-wrap;background:#f6f6f6;padding:10px}</style></head>
 <body><h1>LRLink <small>— POD-to-payment concierge dashboard</small></h1>
-<p>Driver link = milestones only, <b>no live GPS</b>. WhatsApp messages are copy/send-manually (opted-in parties only).</p>
+<section style="background:#eef6ff;padding:16px;border-radius:14px"><h2>Welcome to LRLink</h2><ol><li>Create consignment</li><li>Send driver link (no app)</li><li>Record POD</li><li>Track payment due</li></ol><button onclick="seed()">Try sample data</button> <input id="q" placeholder="Search LR, buyer, route" oninput="load()"></section><p>Driver link = milestones only, <b>no live GPS</b>. WhatsApp messages are copy/send-manually (opted-in parties only).</p>
 <div id="summary"></div>
 <button onclick="seed()">Seed demo data</button> <button onclick="load()">Refresh</button>
 <h2>New consignment / LR</h2>
@@ -28,9 +28,9 @@ async function act(id,action){let b={};
  if(action==='milestone'){b.status=prompt('dispatched / in_transit / out_for_delivery / delivered');if(!b.status)return}
  try{await api(`/api/consignments/${id}/${action}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});load()}catch(e){alert(e.message)}}
 async function msgs(id){const j=await api(`/api/consignments/${id}/messages`);$('out').textContent=JSON.stringify(j,null,2);scrollTo(0,0)}
-async function load(){const{summary:s,consignments:cs}=await api('/api/consignments');
+async function load(){let{summary:s,consignments:cs}=await api('/api/consignments');const q=($('q')?.value||'').toLowerCase();if(q)cs=cs.filter(c=>JSON.stringify(c).toLowerCase().includes(q));
  $('summary').innerHTML=[['Total',s.total],['Awaiting POD',s.awaitingPod],['Due soon',s.dueSoon],['Overdue',s.overdue],['Outstanding (POD done)','₹'+s.outstandingAmount.toLocaleString('en-IN')],['Overdue amount','₹'+s.overdueAmount.toLocaleString('en-IN')],['E-way alerts',s.ewayAlerts.length]].map(([k,v])=>`<div class="card"><b>${v}</b><br>${k}</div>`).join('');
- $('list').innerHTML='<table><tr><th>LR / Route</th><th>Buyer</th><th>Status</th><th>POD → Payment</th><th>E-way</th><th>Actions</th></tr>'+cs.map(c=>`<tr>
+ if(!cs.length){$('list').innerHTML='<p>No consignments yet. Create one above or try sample data.</p>';return} $('list').innerHTML='<table><tr><th>LR / Route</th><th>Buyer</th><th>Status</th><th>POD → Payment</th><th>E-way</th><th>Actions</th></tr>'+cs.map(c=>`<tr>
  <td><b>${esc(c.lrNumber)}</b><br>${esc(c.origin)} → ${esc(c.destination)}<br>${esc(c.vehicleNumber||'')}</td><td>${esc(c.buyer)}<br>₹${c.amount.toLocaleString('en-IN')}</td>
  <td>${esc(c.status)}</td><td class="${c.paymentState.state==='overdue'?'overdue':c.paymentState.state==='due_soon'?'warn':''}">${esc(c.paymentState.state)}${c.payment.dueDate?'<br>due '+c.payment.dueDate.slice(0,10):''}${c.pod?'<br>POD: '+esc(c.pod.receiverName):''}</td>
  <td class="${c.ewayAlert&&c.ewayAlert.level!=='ok'?'warn':''}">${c.ewayBill?esc(c.ewayBill.number||'')+'<br>exp '+c.ewayBill.expiresAt.slice(0,16).replace('T',' ')+'<br>'+esc(c.ewayAlert?.level||'delivered'):'—'}</td>
