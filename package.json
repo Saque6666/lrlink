@@ -1,0 +1,14 @@
+{
+  "description": "LRLink concierge MVP: POD-to-payment tracker for B2B consignments. Zero dependencies.",
+  "engines": {
+    "node": ">=18"
+  },
+  "name": "lrlink-concierge-mvp",
+  "private": true,
+  "scripts": {
+    "start": "node src/server.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "type": "module",
+  "version": "0.1.0"
+}

@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LRLink — POD-to-Payment Dashboard</title>
+<style>body{font-family:system-ui,sans-serif;margin:20px;max-width:1100px}input,select,button{padding:8px;margin:3px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:7px;text-align:left}.card{display:inline-block;border:1px solid #ccc;border-radius:10px;padding:12px;margin:5px;min-width:140px}.overdue{color:#b00020;font-weight:700}.warn{color:#b26a00;font-weight:700}pre{white-space:pre-wrap;background:#f6f6f6;padding:10px}</style></head>
+<body><h1>LRLink <small>— POD-to-payment concierge dashboard</small></h1>
+<p>Driver link = milestones only, <b>no live GPS</b>. WhatsApp messages are copy/send-manually (opted-in parties only).</p>
+<div id="summary"></div>
+<button onclick="seed()">Seed demo data</button> <button onclick="load()">Refresh</button>
+<h2>New consignment / LR</h2>
+<form id="f">
+<input name="lrNumber" placeholder="LR number*" required><input name="invoiceNumber" placeholder="Invoice no">
+<input name="shipper" placeholder="Shipper*" required><input name="buyer" placeholder="Buyer*" required>
+<input name="buyerPhone" placeholder="Buyer WhatsApp"><input name="transporter" placeholder="Transporter">
+<input name="driverName" placeholder="Driver name"><input name="driverPhone" placeholder="Driver WhatsApp">
+<input name="vehicleNumber" placeholder="Vehicle"><input name="origin" placeholder="Origin*" required>
+<input name="destination" placeholder="Destination*" required><input name="goods" placeholder="Goods">
+<input name="amount" type="number" placeholder="Invoice amount ₹*" required>
+<input name="paymentTermsDays" type="number" value="15" title="Payment days from POD">
+<input name="ewayNumber" placeholder="E-way bill no"><input name="ewayDistanceKm" type="number" placeholder="Distance km (e-way est.)">
+<button>Create + driver link</button></form><pre id="out"></pre>
+<h2>Consignments</h2><div id="list"></div>
+<script>
+const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(p,o){const r=await fetch(p,o);const j=await r.json();if(!r.ok)throw new Error(j.error);return j}
+async function seed(){await api('/api/demo/seed',{method:'POST'});load()}
+async function act(id,action){let b={};
+ if(action==='pod'){b.receiverName=prompt('Receiver name (POD)*');if(!b.receiverName)return;b.photoRef=prompt('POD photo ref / WhatsApp filename')||''}
+ if(action==='paid'){b.reference=prompt('Payment reference')||''}
+ if(action==='milestone'){b.status=prompt('dispatched / in_transit / out_for_delivery / delivered');if(!b.status)return}
+ try{await api(`/api/consignments/${id}/${action}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});load()}catch(e){alert(e.message)}}
+async function msgs(id){const j=await api(`/api/consignments/${id}/messages`);$('out').textContent=JSON.stringify(j,null,2);scrollTo(0,0)}
+async function load(){const{summary:s,consignments:cs}=await api('/api/consignments');
+ $('summary').innerHTML=[['Total',s.total],['Awaiting POD',s.awaitingPod],['Due soon',s.dueSoon],['Overdue',s.overdue],['Outstanding (POD done)','₹'+s.outstandingAmount.toLocaleString('en-IN')],['Overdue amount','₹'+s.overdueAmount.toLocaleString('en-IN')],['E-way alerts',s.ewayAlerts.length]].map(([k,v])=>`<div class="card"><b>${v}</b><br>${k}</div>`).join('');
+ $('list').innerHTML='<table><tr><th>LR / Route</th><th>Buyer</th><th>Status</th><th>POD → Payment</th><th>E-way</th><th>Actions</th></tr>'+cs.map(c=>`<tr>
+ <td><b>${esc(c.lrNumber)}</b><br>${esc(c.origin)} → ${esc(c.destination)}<br>${esc(c.vehicleNumber||'')}</td><td>${esc(c.buyer)}<br>₹${c.amount.toLocaleString('en-IN')}</td>
+ <td>${esc(c.status)}</td><td class="${c.paymentState.state==='overdue'?'overdue':c.paymentState.state==='due_soon'?'warn':''}">${esc(c.paymentState.state)}${c.payment.dueDate?'<br>due '+c.payment.dueDate.slice(0,10):''}${c.pod?'<br>POD: '+esc(c.pod.receiverName):''}</td>
+ <td class="${c.ewayAlert&&c.ewayAlert.level!=='ok'?'warn':''}">${c.ewayBill?esc(c.ewayBill.number||'')+'<br>exp '+c.ewayBill.expiresAt.slice(0,16).replace('T',' ')+'<br>'+esc(c.ewayAlert?.level||'delivered'):'—'}</td>
+ <td><button onclick="act('${c.id}','milestone')">Milestone</button><button onclick="act('${c.id}','pod')">Record POD</button><button onclick="act('${c.id}','paid')">Mark paid</button><button onclick="msgs('${c.id}')">WhatsApp msgs</button></td></tr>`).join('')+'</table>'}
+$('f').onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));d.amount=+d.amount;d.paymentTermsDays=+d.paymentTermsDays;
+ if(d.ewayNumber||d.ewayDistanceKm)d.ewayBill={number:d.ewayNumber||undefined,distanceKm:d.ewayDistanceKm?+d.ewayDistanceKm:undefined};
+ delete d.ewayNumber;delete d.ewayDistanceKm;
+ try{const j=await api('/api/consignments',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(d)});
+ $('out').textContent='Created LR '+j.lrNumber+'\nDriver no-app link (send on WhatsApp): '+j.driverLink;load()}catch(err){alert(err.message)}};
+load();
+</script></body></html>

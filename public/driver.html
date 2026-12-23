@@ -1,0 +1,24 @@
+<!doctype html><html lang="ta"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LRLink — Driver update / டிரைவர் புதுப்பிப்பு</title>
+<style>body{font-family:system-ui,sans-serif;margin:20px;max-width:560px}button{display:block;width:100%;padding:16px;margin:10px 0;font-size:18px;border-radius:12px}input{width:100%;padding:12px;margin:6px 0;box-sizing:border-box}</style></head>
+<body><h1>LRLink</h1><div id="info">Loading…</div>
+<p>No app needed. Milestones only — no live GPS. / ஆப் தேவையில்லை. நிலைகள் மட்டும் — நேரடி GPS இல்லை.</p>
+<button onclick="mile('dispatched')">🚚 Dispatched / அனுப்பப்பட்டது</button>
+<button onclick="mile('in_transit')">🛣️ In transit / பயணத்தில்</button>
+<button onclick="mile('out_for_delivery')">📍 Out for delivery / டெலிவரிக்கு வெளியே</button>
+<button onclick="mile('delivered')">✅ Delivered / டெலிவரி ஆனது</button>
+<h2>POD / டெலிவரி ஆதாரம்</h2>
+<input id="receiver" placeholder="Receiver name / பெறுபவர் பெயர் *">
+<input id="photo" placeholder="POD photo ref (send photo on WhatsApp too)">
+<button onclick="pod()">Submit POD / POD சமர்ப்பிக்கவும்</button><pre id="out"></pre>
+<script>
+const token=location.pathname.split('/d/')[1];
+async function api(p,o){const r=await fetch(p,o);const j=await r.json();if(!r.ok)throw new Error(j.error);return j}
+async function load(){try{const c=await api('/api/driver/'+token);
+ document.getElementById('info').innerHTML=`<b>LR ${c.lrNumber}</b><br>${c.origin} → ${c.destination}<br>Vehicle: ${c.vehicleNumber||'-'}<br>Status: <b>${c.status}</b>${c.podRecorded?'<br>✅ POD recorded':''}`;
+}catch(e){document.getElementById('info').textContent='⚠️ '+e.message}}
+async function mile(s){try{await api(`/api/driver/${token}/milestone`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({status:s})});load()}catch(e){alert(e.message)}}
+async function pod(){try{await api(`/api/driver/${token}/pod`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({receiverName:document.getElementById('receiver').value,photoRef:document.getElementById('photo').value})});
+ document.getElementById('out').textContent='✅ POD recorded. Please also send the POD photo on WhatsApp.';load()}catch(e){alert(e.message)}}
+load();
+</script></body></html>
