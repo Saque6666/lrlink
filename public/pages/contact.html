@@ -1,0 +1,27 @@
+<section class="page-hero">
+  <span class="pill">Contact</span>
+  <h1>Talk to LRLink.</h1>
+  <p class="hero-sub">Bug, idea, or a workflow LRLink should support? The fastest route is the
+  public GitHub repository — issues there are tracked with the code.</p>
+</section>
+<div class="module-grid">
+  <a class="module-card" href="https://github.com/Saque6666/lrlink/issues" target="_blank" rel="noopener">
+    <b>GitHub issues</b><span>Report a bug or request a feature on github.com/Saque6666/lrlink — public and tracked.</span></a>
+  <a class="module-card" href="/help"><b>Help &amp; FAQ</b><span>How driver links, POD, payments, offline mode and storage work.</span></a>
+  <a class="module-card" href="/privacy"><b>Privacy</b><span>What is stored, where, and how to export or clear your local data.</span></a>
+</div>
+<section class="card">
+  <h2>Compose a message</h2>
+  <p class="mut">LRLink has no support inbox backend yet, so this form does not pretend to send
+  anything: it drafts your message on this device and lets you copy it into GitHub or your own
+  email. Nothing leaves your browser until you paste it somewhere.</p>
+  <form class="grid" id="contactForm">
+    <label>Your name<input name="name" autocomplete="name" placeholder="Your name"></label>
+    <label>Topic<select name="topic"><option>Bug report</option><option>Feature request</option>
+      <option>Question</option><option>Partnership</option><option>Other</option></select></label>
+    <label style="grid-column:1/-1">Message<textarea name="message" rows="5" required
+      placeholder="What happened, what you expected, and the page you were on…"></textarea></label>
+    <div><button class="btn" type="submit">Draft message</button></div>
+  </form>
+  <div id="contactOut"></div>
+</section>

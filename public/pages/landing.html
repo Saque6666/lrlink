@@ -1,5 +1,5 @@
 <section class="hero">
-  <span class="pill">🚚 Dispatch · Proof of delivery · Payment</span>
+  <span class="pill">Dispatch · Proof of delivery · Payment</span>
   <h1>The payment clock starts at proof of delivery.</h1>
   <p class="hero-sub">LRLink is the consignment, POD and receivables workspace for freight operators,
   shippers and dispatch desks anywhere. Create a consignment, send the driver a no-app milestone
@@ -9,7 +9,7 @@
     <a class="btn ghost big" href="/consignments/new">+ New consignment</a>
     <button class="btn ghost big" type="button" id="seedBtn">Load sample data</button>
   </div>
-  <div class="kpis" id="heroStats"></div>
+  <p class="hero-live-label">This workspace, right now — live numbers, not marketing stats:</p><div class="kpis" id="heroStats"><div class="kpi"><b>…</b><span>Loading workspace</span></div></div>
   <p class="mut">Installable PWA · works offline with an on-device sync queue · driver links show
   milestones only, never live GPS · messages are sent manually by you, never auto-sent.</p>
 </section>
@@ -20,17 +20,19 @@
   LRLink is organised as separate modules, each on its own page. Unlike them, it stays focused on
   the shipper-side cash outcome: POD-to-payment, usable in minutes with no onboarding.</p>
   <div class="module-grid">
-    <a class="module-card" href="/dashboard"><b>🏠 Dashboard</b><span>KPIs, status pipeline, document &amp; overdue alerts, recent consignments.</span></a>
-    <a class="module-card" href="/consignments"><b>📦 Consignments</b><span>Search, filter, sort and export every load; open any consignment for its full record.</span></a>
-    <a class="module-card" href="/consignments/new"><b>➕ New consignment</b><span>Full booking form — currency, priority, packages, document expiry — plus a driver link.</span></a>
-    <a class="module-card" href="/tracking"><b>🚚 Tracking</b><span>Live milestone pipeline from driver links: dispatched → in transit → out for delivery.</span></a>
-    <a class="module-card" href="/pod"><b>✍️ Proof of delivery</b><span>Everything awaiting POD. Recording POD starts the payment due-date clock.</span></a>
-    <a class="module-card" href="/payments"><b>💸 Payments / Receivables</b><span>Open receivables with aging, overdue first, printable customer statements.</span></a>
-    <a class="module-card" href="/customers"><b>👥 Customers</b><span>Invoiced, outstanding, overdue and paid per customer, rolled up automatically.</span></a>
-    <a class="module-card" href="/reports"><b>📊 Reports / Analytics</b><span>Collection rate, days POD→payment, top routes and customers, monthly volume.</span></a>
-    <a class="module-card" href="/driver"><b>🧑‍✈️ Driver links</b><span>No-app, trip-limited milestone + POD links drivers open from any messaging app.</span></a>
-    <a class="module-card" href="/settings"><b>⚙️ Settings</b><span>Install the app, company defaults, offline-queue inspector, storage notes.</span></a>
-    <a class="module-card" href="/help"><b>❓ Help</b><span>How LRLink works, module guide, offline behaviour and honest limits.</span></a>
+    <a class="module-card" href="/dashboard"><b>Dashboard</b><span>KPIs, status pipeline, document &amp; overdue alerts, recent consignments.</span></a>
+    <a class="module-card" href="/consignments"><b>Consignments</b><span>Search, filter, sort and export every load; open any consignment for its full record.</span></a>
+    <a class="module-card" href="/consignments/new"><b>New consignment</b><span>Full booking form — currency, priority, packages, document expiry — plus a driver link.</span></a>
+    <a class="module-card" href="/tracking"><b>Tracking</b><span>Live milestone pipeline from driver links: dispatched → in transit → out for delivery.</span></a>
+    <a class="module-card" href="/pod"><b>Proof of delivery</b><span>Everything awaiting POD. Recording POD starts the payment due-date clock.</span></a>
+    <a class="module-card" href="/payments"><b>Payments / Receivables</b><span>Open receivables with aging, overdue first, printable customer statements.</span></a>
+    <a class="module-card" href="/customers"><b>Customers</b><span>Invoiced, outstanding, overdue and paid per customer, rolled up automatically.</span></a>
+    <a class="module-card" href="/reports"><b>Reports / Analytics</b><span>Collection rate, days POD→payment, top routes and customers, monthly volume.</span></a>
+    <a class="module-card" href="/driver"><b>Driver links</b><span>No-app, trip-limited milestone + POD links drivers open from any messaging app.</span></a>
+    <a class="module-card" href="/notifications"><b>Notifications</b><span>Overdue, due-soon, document-expiry and awaiting-POD alerts, in one inbox.</span></a>
+    <a class="module-card" href="/profile"><b>Profile</b><span>Your local operator profile for the header, statements and defaults.</span></a>
+    <a class="module-card" href="/settings"><b>Settings</b><span>Install the app, company defaults, offline-queue inspector, storage notes.</span></a>
+    <a class="module-card" href="/help"><b>Help</b><span>How LRLink works, module guide, offline behaviour and honest limits.</span></a>
   </div>
 </section>
 
@@ -43,4 +45,23 @@
     <li><b>Collect</b> from <a href="/payments">Payments</a>: due-soon and overdue receivables, aging, reminder templates, mark paid with the bank reference.</li>
     <li><b>Review</b> in <a href="/reports">Reports</a>: collection rate and average days from POD to payment.</li>
   </ol>
+</section>
+<section class="module-grid" aria-label="Why operators trust LRLink">
+  <div class="module-card"><b>Milestones, honestly</b><span>Driver links show tapped milestones only — LRLink never claims live GPS it doesn't have.</span></div>
+  <div class="module-card"><b>Your messages stay yours</b><span>Reminder templates you copy and send from your own number, to opted-in parties. Nothing auto-sends.</span></div>
+  <div class="module-card"><b>Offline without data loss</b><span>Every module opens offline; writes queue on-device and sync on reconnect — never silently dropped.</span></div>
+  <div class="module-card"><b>Limits stated plainly</b><span>Demo storage and local profile are labelled in Settings and Privacy, not hidden in fine print.</span></div>
+</section>
+<section class="card">
+  <h2>Questions, answered</h2>
+  <div class="faq">
+  <details><summary>Does the driver need an app?</summary><p>No — one trip-limited link, opened from any messaging app. <a href="/help">More in Help &amp; FAQ</a>.</p></details>
+  <details><summary>When does payment become due?</summary><p>Proof of delivery starts the clock: due date = POD + your payment terms, with overdue alerts automatically.</p></details>
+  <details><summary>Is my data in a production database?</summary><p>Not on this deployment — storage is ephemeral demo storage, stated plainly in <a href="/privacy">Privacy</a>. Export CSV for records you must keep.</p></details>
+  </div>
+  <div class="toolbar" style="margin-top:16px">
+    <a class="btn big" href="/dashboard">Open LRLink</a>
+    <a class="btn ghost big" href="/about">About LRLink</a>
+    <a class="btn ghost big" href="/contact">Contact</a>
+  </div>
 </section>

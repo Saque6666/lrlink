@@ -6,6 +6,8 @@
   const s = settings();
   if (s.currency) form.elements.currency.value = s.currency;
   if (s.company) form.elements.shipper.value = s.company;
+  if (s.paymentTermsDays != null) form.elements.paymentTermsDays.value = s.paymentTermsDays;
+  if (s.priority) form.elements.priority.value = s.priority;
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const d = Object.fromEntries(new FormData(form));
@@ -37,6 +39,8 @@
         form.reset();
         if (s.currency) form.elements.currency.value = s.currency;
         if (s.company) form.elements.shipper.value = s.company;
+  if (s.paymentTermsDays != null) form.elements.paymentTermsDays.value = s.paymentTermsDays;
+  if (s.priority) form.elements.priority.value = s.priority;
         $('createOut').scrollIntoView({ behavior: 'smooth' });
       }
     } catch (err) { toast(err.message); }

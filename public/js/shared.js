@@ -1,5 +1,5 @@
 'use strict';
-/* LRLink v3 shared module — loaded by every page before its own script.
+/* LRLink v4 shared module — loaded by every page before its own script.
    Owns: formatting, API access, the offline mutation queue (same
    localStorage key as v2 so queued writes survive the upgrade),
    banners, toast, dialogs, consignment table + actions, PWA install,
@@ -79,6 +79,21 @@
     const b = $('retryBtn'); if (b && retry) b.addEventListener('click', () => { el.innerHTML = ''; retry(); });
   }
   const settings = () => { try { return JSON.parse(localStorage.getItem('lrlink-settings') || '{}'); } catch { return {}; } };
+  const saveSettings = (patch) => { const next = { ...settings(), ...patch };
+    localStorage.setItem('lrlink-settings', JSON.stringify(next)); return next; };
+  const profile = () => { try { return JSON.parse(localStorage.getItem('lrlink-profile') || '{}'); } catch { return {}; } };
+  const initials = (name) => (String(name || '').trim().split(/\s+/).filter(Boolean)
+    .slice(0, 2).map((w) => w[0].toUpperCase()).join('') || 'LR');
+  function saveProfile(patch) { const next = { ...profile(), ...patch };
+    localStorage.setItem('lrlink-profile', JSON.stringify(next)); renderProfileChrome(); return next; }
+  function renderProfileChrome() {
+    const p = profile();
+    const av = $('avatarInitials'); if (av) av.textContent = initials(p.name);
+    const nm = $('avatarName'); if (nm) nm.textContent = p.name || 'Operator';
+    const mn = $('profileMenuName'); if (mn) mn.textContent = p.name || 'Operator';
+    const ms = $('profileMenuSub');
+    if (ms) ms.textContent = [p.role, p.company].filter(Boolean).join(' · ') || 'Local profile · no account sign-in yet';
+  }
 
   /* ---------- rendering helpers ---------- */
   const badge = (s) => `<span class="badge ${esc(s)}">${esc(label(s))}</span>`;
@@ -152,6 +167,11 @@
     } catch (e) { toast(e.message); }
   }
   async function seed() {
+    if (state.summary?.total > 0) {
+      const ok = await confirmDialog('Load sample data?',
+        'Six labelled sample consignments will be added alongside your existing data.', 'Load sample data');
+      if (!ok) return;
+    }
     try { const r = await write('/api/demo/seed', {}, 'Load sample data');
       if (!r.queued) { toast('Sample data loaded — explore Dashboard, Payments and Reports.');
         if (state.onRefresh) state.onRefresh(); else location.href = '/dashboard'; } }
@@ -170,6 +190,154 @@
       if (navigator.share) { try { await navigator.share({ title: 'LRLink summary', text, url: location.origin + '/dashboard' }); return; } catch {} }
       await navigator.clipboard.writeText(text).catch(() => {}); toast('Summary copied to clipboard.');
     } catch (e) { toast(e.message); }
+  }
+
+
+  /* ---------- confirm dialog (reuses the shared dialog) ---------- */
+  function confirmDialog(title, text, confirmLabel = 'Confirm') {
+    return new Promise((resolve) => {
+      openDialog(title, `<p>${esc(text)}</p>`, async () => resolve(true), confirmLabel);
+      const dlg = $('dlg');
+      const onClose = () => { dlg.removeEventListener('close', onClose); resolve(false); };
+      dlg.addEventListener('close', onClose);
+    });
+  }
+
+  /* ---------- notifications: live alerts from consignments ---------- */
+  const READ_KEY = 'lrlink-notif-read';
+  const readSet = () => { try { return new Set(JSON.parse(localStorage.getItem(READ_KEY) || '[]')); } catch { return new Set(); } };
+  function buildNotifications(cs) {
+    const prefs = settings(); const read = readSet(); const out = [];
+    for (const c of cs) {
+      const ps = c.paymentState || {};
+      if (ps.state === 'overdue' && prefs.notifyOverdue !== false)
+        out.push({ id: `overdue:${c.id}:${c.payment?.dueDate || ''}`, type: 'overdue', level: 'overdue',
+          title: `${c.lrNumber} payment overdue`,
+          text: `${c.buyer} · ${money(c.amount, c.currency)} · ${ps.daysOverdue || 0}d overdue (due ${dstr(c.payment?.dueDate)})`,
+          href: '/payments?payment=overdue', rank: 0 });
+      if (ps.state === 'due_soon' && prefs.notifyDueSoon !== false)
+        out.push({ id: `due_soon:${c.id}:${c.payment?.dueDate || ''}`, type: 'due_soon', level: 'due_soon',
+          title: `${c.lrNumber} payment due soon`,
+          text: `${c.buyer} · ${money(c.amount, c.currency)} · due ${dstr(c.payment?.dueDate)}`,
+          href: '/payments?payment=due_soon', rank: 2 });
+      if (c.ewayAlert && prefs.notifyDocument !== false)
+        out.push({ id: `document:${c.id}:${c.ewayBill?.expiresAt || ''}`, type: 'document', level: c.ewayAlert.level,
+          title: `Document ${c.ewayAlert.level} — ${c.lrNumber}`,
+          text: `${c.origin} → ${c.destination} · ${c.ewayAlert.hoursLeft < 0 ? 'expired' : Math.ceil(c.ewayAlert.hoursLeft) + 'h left'} · verify on the official portal`,
+          href: `/consignments/${c.id}`, rank: 1 });
+      if (!c.pod && c.status !== 'created' && prefs.notifyPod !== false)
+        out.push({ id: `pod:${c.id}:${c.status}`, type: 'pod', level: 'warning',
+          title: `${c.lrNumber} awaiting proof of delivery`,
+          text: `${c.origin} → ${c.destination} · ${label(c.status)} · POD starts the payment clock`,
+          href: '/pod', rank: 3 });
+    }
+    return out.map((n) => ({ ...n, read: read.has(n.id) }))
+      .sort((a, b) => (a.read - b.read) || (a.rank - b.rank));
+  }
+  async function getNotifications() {
+    const main = await api('/api/consignments');
+    state.consignments = main.consignments; state.summary = main.summary;
+    return buildNotifications(main.consignments);
+  }
+  function markNotificationsRead(ids) {
+    const read = readSet(); ids.forEach((id) => read.add(id));
+    localStorage.setItem(READ_KEY, JSON.stringify([...read].slice(-500)));
+    refreshNotifications();
+  }
+  const isDriverTrip = /^\/(driver|d)\/[^/]+$/.test(location.pathname);
+  async function refreshNotifications() {
+    const badgeEl = $('bellBadge'); if (!badgeEl || isDriverTrip) return;
+    try {
+      const items = await getNotifications();
+      const unread = items.filter((n) => !n.read).length;
+      for (const el of [badgeEl, $('sideNotifBadge')]) {
+        if (!el) continue;
+        el.hidden = unread === 0; el.textContent = unread > 99 ? '99+' : String(unread);
+      }
+      const list = $('bellList');
+      if (list) list.innerHTML = items.length ? items.slice(0, 6).map((n) => `
+        <a class="notif-row ${n.read ? 'read' : 'unread'}" href="${esc(n.href)}" role="menuitem">
+          <b>${esc(n.title)}</b><span>${esc(n.text)}</span></a>`).join('')
+        : '<p class="mut panel-empty">You\'re all caught up — no overdue, due-soon, document or POD alerts.</p>';
+      const mark = $('bellMarkRead');
+      if (mark) mark.onclick = () => markNotificationsRead(items.map((n) => n.id));
+    } catch { /* bell stays quiet offline; page load errors surface in-module */ }
+  }
+
+  /* ---------- header menus, global search, onboarding ---------- */
+  function wireMenus() {
+    const pairs = [['bellBtn', 'bellPanel'], ['profileBtn', 'profilePanel']];
+    for (const [btnId, panelId] of pairs) {
+      const btn = $(btnId), panel = $(panelId);
+      if (!btn || !panel) continue;
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const open = panel.hidden;
+        pairs.forEach(([, pid]) => { const p = $(pid); if (p) p.hidden = true; });
+        pairs.forEach(([bid]) => { const b = $(bid); if (b) b.setAttribute('aria-expanded', 'false'); });
+        panel.hidden = !open;
+        btn.setAttribute('aria-expanded', String(open));
+        if (open && btnId === 'bellBtn') refreshNotifications();
+      });
+      panel.addEventListener('click', (e) => e.stopPropagation());
+    }
+    document.addEventListener('click', () =>
+      pairs.forEach(([, pid]) => { const p = $(pid); if (p) p.hidden = true; }));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') pairs.forEach(([, pid]) => { const p = $(pid); if (p) p.hidden = true; });
+      if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')) {
+        const gs = $('globalSearch'); if (gs) { e.preventDefault(); gs.focus(); }
+      }
+    });
+    const menuBtn = $('siteMenuBtn');
+    if (menuBtn) menuBtn.addEventListener('click', () => {
+      const nav = $('siteNav'); const open = nav.classList.toggle('open');
+      menuBtn.setAttribute('aria-expanded', String(open));
+    });
+  }
+  function wireSearch() {
+    const input = $('globalSearch'), box = $('searchResults');
+    if (!input || !box) return;
+    let timer;
+    input.addEventListener('input', () => {
+      clearTimeout(timer);
+      const q = input.value.trim();
+      if (q.length < 2) { box.hidden = true; return; }
+      timer = setTimeout(async () => {
+        try {
+          const main = await api('/api/consignments?q=' + encodeURIComponent(q));
+          const rows = main.consignments.slice(0, 6);
+          box.innerHTML = rows.length ? rows.map((c) => `
+            <a href="/consignments/${esc(c.id)}"><b>${esc(c.lrNumber)}</b>
+            <span>${esc(c.origin)} → ${esc(c.destination)} · ${esc(c.buyer)} · ${esc(label(c.status))}</span></a>`).join('')
+            + `<a class="search-all" href="/consignments?q=${encodeURIComponent(q)}">See all results →</a>`
+            : `<p class="mut panel-empty">No consignments match “${esc(q)}”.</p>`;
+          box.hidden = false;
+        } catch { box.hidden = true; }
+      }, 220);
+    });
+    document.addEventListener('click', (e) => { if (!box.contains(e.target) && e.target !== input) box.hidden = true; });
+  }
+  const ONBOARD_KEY = 'lrlink-onboarded-v4';
+  function showOnboarding(force = false) {
+    const dlg = $('onboardDlg');
+    if (!dlg || isDriverTrip) return;
+    if (!force && localStorage.getItem(ONBOARD_KEY)) return;
+    if (!force && !['/', '/dashboard'].includes(location.pathname)) return;
+    if (!dlg.open) dlg.showModal();
+  }
+  function wireOnboarding() {
+    const dlg = $('onboardDlg'); if (!dlg) return;
+    dlg.querySelectorAll('[data-onboard]').forEach((el) =>
+      el.addEventListener('click', async () => {
+        localStorage.setItem(ONBOARD_KEY, new Date().toISOString());
+        if (el.dataset.onboard === 'sample') {
+          dlg.close(); await seed();
+          if (location.pathname === '/') location.href = '/dashboard';
+        } else if (el.dataset.onboard === 'skip') dlg.close();
+        // 'create' is a link — flag is set, navigation proceeds.
+      }));
+    dlg.addEventListener('cancel', () => localStorage.setItem(ONBOARD_KEY, new Date().toISOString()));
   }
 
   /* ---------- PWA install + service worker ---------- */
@@ -203,9 +371,13 @@
     const cancel = $('dlgCancel'); if (cancel) cancel.addEventListener('click', () => $('dlg').close());
     const ib = $('installBtn'); if (ib) ib.addEventListener('click', installApp);
     renderBanners(); syncQueue();
+    renderProfileChrome(); wireMenus(); wireSearch(); wireOnboarding();
+    refreshNotifications(); showOnboarding();
   });
 
   window.LR = { $, esc, money, dstr, dtstr, label, badge, pipeline, bars, consTable, emptyState,
     api, write, toast, loadError, settings, state, getQueue, syncQueue, renderBanners,
-    openDialog, openMilestone, openPod, openPaid, messages, seed, exportCsv, shareSummary, installApp };
+    openDialog, openMilestone, openPod, openPaid, messages, seed, exportCsv, shareSummary, installApp,
+    saveSettings, profile, saveProfile, initials, confirmDialog,
+    getNotifications, markNotificationsRead, refreshNotifications, showOnboarding };
 })();

@@ -1,0 +1,43 @@
+<section class="page-hero"><span class="pill">Legal</span><h1>Privacy policy</h1>
+<p class="hero-sub">Plain-language version. Last updated 2026. LRLink is built by Mohammed Saque N;
+there is no separate legal entity behind it yet.</p></section>
+<section class="card prose">
+  <h2>What LRLink stores</h2>
+  <ul>
+    <li><b>Consignment data you enter</b> — LR/invoice numbers, shipper, customer, phone numbers you
+    provide, driver name/phone, vehicle, route, goods, amounts, milestones, proof of delivery and
+    payment references. This is sent to the LRLink server so the workspace and driver links work.</li>
+    <li><b>On your device only</b> — your profile, settings, notification read-state, onboarding
+    state and the offline write queue live in your browser's local storage. They are not uploaded
+    as an account profile.</li>
+    <li><b>Driver-link data</b> — milestones and POD submitted through a driver link, tied to that
+    one consignment. The driver page shows only that trip: no amounts, no other customers.</li>
+  </ul>
+  <h2>Where it is stored — honestly</h2>
+  <p>On this deployment, consignment data is stored in <b>ephemeral server storage</b>
+  (<code>/tmp</code> on the hosting platform). It can reset when the server instance recycles.
+  Treat this as a demo/pilot workspace: export CSV from <a href="/consignments">Consignments</a>
+  for records you must keep. A production deployment should point storage at a durable database.</p>
+  <h2>What LRLink never does</h2>
+  <ul>
+    <li>No live GPS or location tracking of drivers — milestones only, tapped by the driver.</li>
+    <li>No auto-sent messages. Templates are copied or opened by you, from your own number, to
+    opted-in parties only.</li>
+    <li>No advertising, no sale of data, no third-party analytics trackers in the app.</li>
+    <li>No POD photo binaries are stored — only the photo <i>reference</i> you or the driver type.</li>
+  </ul>
+  <h2>Your controls</h2>
+  <ul>
+    <li><b>Export</b> — CSV export of consignments, plus settings/profile export in
+    <a href="/settings">Settings</a> and <a href="/profile">Profile</a>.</li>
+    <li><b>Clear local data</b> — Settings → Danger zone removes profile, preferences, queue and
+    read-state from this browser.</li>
+    <li><b>Driver links</b> are unguessable and expire after 14 days.</li>
+  </ul>
+  <h2>Security notes</h2>
+  <p>Operator APIs can be locked with a server token (<code>LRLINK_TOKEN</code>). Do not expose an
+  operator dashboard publicly without a token and HTTPS. If you believe data here should be
+  removed, contact via <a href="/contact">Contact</a> / GitHub.</p>
+  <p class="mut">This policy describes the current product truthfully; it is not legal advice and
+  will be updated as LRLink adds accounts or durable storage.</p>
+</section>

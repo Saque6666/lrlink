@@ -1,0 +1,18 @@
+<h2>Notifications</h2>
+<p class="mut">Generated live from your consignments — overdue payments, due-soon receivables,
+transport-document expiry and loads awaiting proof of delivery. Read-state is stored on this
+device; choose which alert types you see in <a href="/settings">Settings</a>.</p>
+<div class="toolbar">
+  <select id="notifFilter" aria-label="Notification filter">
+    <option value="">All notifications</option>
+    <option value="unread">Unread only</option>
+    <option value="overdue">Overdue payments</option>
+    <option value="due_soon">Due soon</option>
+    <option value="document">Document expiry</option>
+    <option value="pod">Awaiting POD</option>
+  </select>
+  <button class="btn ghost" type="button" id="markAllRead">Mark all read</button>
+  <button class="btn ghost" type="button" id="refreshBtn">Refresh</button>
+</div>
+<div class="kpis" id="notifKpis"></div>
+<div id="notifList"><div class="skeleton" aria-hidden="true"></div><p class="mut">Loading notifications…</p></div>

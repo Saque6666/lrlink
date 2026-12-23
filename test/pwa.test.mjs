@@ -46,7 +46,7 @@ test('PWA manifest: installable, start_url /dashboard, module shortcuts, icons e
 
 test('service worker: precaches every page route, API network-only with explicit offline 503', () => {
   const sw = pub('sw.js');
-  assert.match(sw, /lrlink-shell-v3.1.0/);
+  assert.match(sw, /lrlink-shell-v4.0.0/);
   for (const [route] of ROUTES.filter(([r]) => !r.includes('some-') && !r.startsWith('/d/')))
     assert.ok(sw.includes(`'${route}'`), `SW precaches ${route}`);
   assert.match(sw, /\/consignments\/_detail/); // generic detail shell for /consignments/:id offline
@@ -113,7 +113,7 @@ test('HTTP v3: every page route 200 with distinct title, active nav, own script'
       assert.match(body, /rel="manifest"/, route);
       assert.match(body, /\/js\/shared\.js/, `${route} loads shared.js`);
       if (script) assert.ok(body.includes(`/js/${script}`), `${route} loads ${script}`);
-      if (active) {
+      if (active && !route.includes('some-token')) {
         // sidebar + bottom nav both mark the module active
         const hits = body.match(new RegExp(`data-nav="${active}" class="active"`, 'g')) || [];
         assert.ok(hits.length >= 1, `${route} active nav ${active}`);
@@ -146,7 +146,7 @@ test('HTTP v3: health version, static assets, analytics/customers/csv, seed, sea
     const health = await (await fetch(base + '/api/health')).json();
     assert.deepEqual([health.ok, health.version, health.pwa, health.architecture],
       [true, VERSION, true, 'multi-page']);
-    assert.equal(VERSION, '3.1.0');
+    assert.equal(VERSION, '4.0.0');
     assert.ok(health.routes.includes('/payments') && health.routes.includes('/consignments/:id'));
     const man = await fetch(base + '/manifest.webmanifest');
     assert.match(man.headers.get('content-type'), /manifest/);

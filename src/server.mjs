@@ -1,4 +1,4 @@
-// LRLink v3 server — zero deps, binds localhost by default.
+// LRLink v4 server — zero deps, binds localhost by default.
 // Multi-page application: each module is its own clean-URL route, its own
 // view file (public/pages/*.html) and its own script (public/js/*.js),
 // composed server-side into the shared layout (src/layout.mjs).
@@ -22,7 +22,7 @@ const body = (req) => new Promise((resolve, reject) => {
 });
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.webmanifest': 'application/manifest+json; charset=utf-8', '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml' };
-const STATIC = new Set(['/app.js', '/styles.css', '/manifest.webmanifest', '/sw.js',
+const STATIC = new Set(['/app.js', '/styles.css', '/manifest.webmanifest', '/sw.js', '/logo.svg', '/favicon.svg',
   '/icons/icon-192.png', '/icons/icon-512.png', '/icons/maskable-512.png', '/icons/apple-touch-icon.png', '/icons/favicon-32.png']);
 const isStatic = (p) => STATIC.has(p) || /^\/js\/[a-z][a-z-]*\.js$/.test(p);
 function serveStatic(res, p) {
@@ -78,6 +78,20 @@ export const PAGES = {
   '/help': { file: 'help.html', script: 'help.js', active: 'help',
     title: 'Help', description: 'How LRLink works, module guide, offline behaviour and honest limits.',
     breadcrumb: [{ label: 'Dashboard', href: '/dashboard' }, { label: 'Help' }] },
+  '/notifications': { file: 'notifications.html', script: 'notifications.js', active: 'notifications',
+    title: 'Notifications', description: 'Overdue payments, due-soon receivables and transport-document expiry alerts.',
+    breadcrumb: [{ label: 'Dashboard', href: '/dashboard' }, { label: 'Notifications' }] },
+  '/profile': { file: 'profile.html', script: 'profile.js', active: 'profile',
+    title: 'Profile', description: 'Your local LRLink operator profile. No account sign-in yet — stored on this device.',
+    breadcrumb: [{ label: 'Dashboard', href: '/dashboard' }, { label: 'Profile' }] },
+  '/about': { file: 'about.html', script: 'page.js', site: true, active: 'about',
+    title: 'About', description: 'About LRLink: dispatch-to-payment for freight operators, built by Mohammed Saque N.' },
+  '/contact': { file: 'contact.html', script: 'contact.js', site: true, active: 'contact',
+    title: 'Contact', description: 'Contact LRLink via GitHub, or compose a message to copy and send.' },
+  '/privacy': { file: 'privacy.html', script: 'page.js', site: true, active: 'privacy',
+    title: 'Privacy policy', description: 'What LRLink stores, where it is stored, and what it never does.' },
+  '/terms': { file: 'terms.html', script: 'page.js', site: true, active: 'terms',
+    title: 'Terms of use', description: 'Terms for using LRLink, including honest limits on GPS, storage and messages.' },
   '/offline': { file: 'offline.html', script: null, active: 'dashboard',
     title: 'Offline', description: 'LRLink offline — queued updates sync on reconnect.',
     breadcrumb: [{ label: 'Dashboard', href: '/dashboard' }, { label: 'Offline' }] },
@@ -85,7 +99,7 @@ export const PAGES = {
 const DETAIL_PAGE = { file: 'consignment-detail.html', script: 'consignment-detail.js', active: 'consignments',
   title: 'Consignment detail', description: 'Consignment timeline, proof of delivery, payment state and driver link.',
   breadcrumb: [{ label: 'Consignments', href: '/consignments' }, { label: 'Consignment' }] };
-const DRIVER_TRIP_PAGE = { file: 'driver-trip.html', script: 'driver-trip.js', active: 'driver',
+const DRIVER_TRIP_PAGE = { file: 'driver-trip.html', script: 'driver-trip.js', active: 'driver', driverTrip: true,
   title: 'Driver update', description: 'Driver milestone and proof-of-delivery update. No app needed, milestones only.',
   breadcrumb: [{ label: 'Driver links', href: '/driver' }, { label: 'Driver update' }] };
 function servePage(res, def, code = 200) {

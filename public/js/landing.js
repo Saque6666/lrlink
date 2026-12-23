@@ -18,7 +18,7 @@
         ['Awaiting POD', s.awaitingPod], ['Outstanding', money(s.outstandingAmount)],
         ['Collected', money(s.collectedAmount)],
       ].map(([k, v]) => `<div class="kpi"><b>${v}</b><span>${k}</span></div>`).join('');
-    } catch { $('heroStats').innerHTML = ''; }
+    } catch { $('heroStats').innerHTML = '<div class="kpi"><b>—</b><span>Workspace unavailable offline</span></div>'; }
   }
   window.LR.state.onRefresh = load;
   load();

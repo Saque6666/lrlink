@@ -1,4 +1,6 @@
-<h2>Help</h2>
+<h2>Help &amp; FAQ</h2>
+<p class="mut">How LRLink works, answers to common questions, and the honest limits — in plain language.</p>
+<div class="toolbar"><input type="search" id="faqSearch" placeholder="Search help… e.g. driver link, offline, payment" aria-label="Search help"></div>
 <div class="card"><h3>How LRLink works</h3>
   <ol class="steps">
     <li>Create a consignment in <a href="/consignments/new">New consignment</a> and send the driver link on any messaging app.</li>
@@ -19,8 +21,50 @@
     <tr><td><a href="/customers">Customers</a></td><td>Per-customer invoiced / outstanding / overdue / paid.</td></tr>
     <tr><td><a href="/reports">Reports / Analytics</a></td><td>Collection rate, POD→payment days, routes, monthly volume.</td></tr>
     <tr><td><a href="/driver">Driver links</a></td><td>How no-app driver links work; open one you were sent.</td></tr>
-    <tr><td><a href="/settings">Settings</a></td><td>Install, preferences, offline queue, storage caveats.</td></tr>
+    <tr><td><a href="/notifications">Notifications</a></td><td>Overdue, due-soon, document and awaiting-POD alerts.</td></tr>
+    <tr><td><a href="/profile">Profile</a></td><td>Your local operator profile (no account sign-in yet).</td></tr>
+    <tr><td><a href="/settings">Settings</a></td><td>Company, defaults, notifications, appearance, install, queue, storage.</td></tr>
+    <tr><td><a href="/about">About</a> · <a href="/contact">Contact</a></td><td>What LRLink is, who built it, and how to reach us.</td></tr>
   </tbody></table>
+</div>
+
+<div class="card faq" id="faq"><h3>Frequently asked questions</h3>
+  <details><summary>Does the driver need an app or an account?</summary>
+  <p>No. Every consignment gets an unguessable, trip-limited link (<code>/driver/&lt;token&gt;</code>).
+  The driver opens it from any messaging app, taps milestones and submits proof of delivery.
+  Links expire after 14 days and show only that trip — no amounts, no other customers.</p></details>
+  <details><summary>Is there live GPS tracking?</summary>
+  <p>No — and LRLink never claims it. Tracking is <b>milestones only</b>: dispatched, in transit,
+  out for delivery, delivered, tapped by the driver. If you need telematics, pair LRLink with a GPS provider.</p></details>
+  <details><summary>When does the payment clock start?</summary>
+  <p>The moment proof of delivery is recorded — by you in <a href="/pod">Proof of delivery</a> or by
+  the driver through their link. Due date = POD date + your payment terms. Overdue and due-soon
+  receivables then surface on the <a href="/dashboard">Dashboard</a>, in
+  <a href="/payments">Payments</a> and in <a href="/notifications">Notifications</a>.</p></details>
+  <details><summary>Can LRLink send WhatsApp or email reminders for me?</summary>
+  <p>Not automatically. Each consignment has message templates you copy or open in WhatsApp and send
+  from your own number, only to opted-in parties. LRLink never auto-sends.</p></details>
+  <details><summary>What happens when I'm offline?</summary>
+  <p>Every module page is precached, so the app opens offline. Writes are saved to an on-device queue
+  and synced automatically on reconnect — check <a href="/settings">Settings → Offline queue</a>.
+  API data is never cached, so nothing is served stale or pretended saved.</p></details>
+  <details><summary>Where is my data stored? Is there a database?</summary>
+  <p>Honestly: this deployment uses ephemeral server storage (<code>/tmp</code>) and data can reset
+  when the instance recycles. Export CSV for records you must keep. Profile and settings are stored
+  only in your browser. See <a href="/privacy">Privacy</a> and <a href="/settings">Settings → Data &amp; storage</a>.</p></details>
+  <details><summary>Is there an account / sign-in?</summary>
+  <p>Not yet. <a href="/profile">Profile</a> is a local profile on your device, clearly labelled.
+  For a real operation, lock the operator API with <code>LRLINK_TOKEN</code> and use HTTPS.</p></details>
+  <details><summary>How do document expiry alerts work?</summary>
+  <p>Add a transport document number and distance (or expiry) when creating a consignment. LRLink
+  warns at 24h and 6h before expiry. Always verify on the official portal for your jurisdiction.</p></details>
+  <details><summary>Which currencies and routes are supported?</summary>
+  <p>Any route, in USD, EUR, GBP, AED, SGD, AUD, INR, JPY, CNY, CHF, CAD or ZAR. Set your default
+  currency and payment terms in <a href="/settings">Settings</a>.</p></details>
+  <details><summary>How do I install LRLink as an app?</summary>
+  <p>Android/Chrome/Edge: <i>Install app</i>. iPhone/iPad Safari: <b>Share → Add to Home Screen</b>.
+  Full steps in <a href="/settings">Settings → Install</a>.</p></details>
+  <p class="mut" id="faqEmpty" hidden>No FAQ matches that search — try “driver”, “offline” or “payment”, or <a href="/contact">contact us</a>.</p>
 </div>
 <div class="card"><h3>Offline behaviour</h3>
   <p>Every module page is precached by the service worker, so the app opens offline.

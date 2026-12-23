@@ -1,4 +1,4 @@
-# LRLink v3.1 — Consignment, Proof of Delivery & Payment (Multi-Page PWA)
+# LRLink v4.0 — Dispatch to Payment (Flagship Multi-Page PWA)
 
 **Live:** https://lrlink.vercel.app · Zero-dependency Node, no build step.
 
@@ -10,6 +10,34 @@ the dashboard shows due-soon / overdue / receivables aging so you chase
 money, not phone calls. Multi-currency, generic global routes.
 
 Driver link = **milestones only. Never live GPS.**
+
+## v4.0: complete product polish
+
+Flagship rebuild of the product chrome around the same engine:
+
+- **Brand** — "Night Freight": midnight navy `#0b1f3a` + hi-vis amber
+  `#f59e0b`, route-link SVG logo (`public/logo.svg`: origin node → dashed
+  route → destination chevron), SVG favicon, regenerated PWA icons
+  (192/512/maskable/apple-touch), design tokens, dark/light/system theme.
+- **App header** — global search with live results (`/` to focus),
+  notifications bell + panel with unread badge, profile/avatar menu,
+  breadcrumbs, install, New consignment. Driver trip pages intentionally
+  have none of this operator chrome.
+- **Footer everywhere** — Product / Workspace / Company / Legal columns,
+  © 2026 LRLink · Mohammed Saque N.
+- **New pages** — `/about`, `/contact` (honest draft-and-copy + GitHub),
+  `/privacy`, `/terms`, `/profile` (local profile, no account sign-in yet,
+  labelled), `/notifications` (live overdue/due-soon/document/POD alerts
+  with read-state and preferences).
+- **Settings, completed** — company profile, currency/payment-terms/
+  priority defaults, notification preferences, appearance, install,
+  offline queue, storage honesty, CSV + JSON export, danger zone.
+- **First-run onboarding** — welcome dialog (create / sample data / skip,
+  dismissible, remembered locally, replayable from Profile/Settings).
+- **Help & FAQ** — searchable FAQ plus module guide and honest limits.
+- Empty/loading (skeleton)/error states, toasts, confirm dialogs,
+  SVG icon set (no emoji chrome), mobile bottom nav, a11y (skip link,
+  aria labels, focus rings, reduced motion).
 
 ## v3.1: "Night Freight" redesign
 
@@ -55,8 +83,12 @@ minutes with no onboarding.
 | `/reports` | Reports / Analytics — collection rate, POD→payment days, routes, months | `reports.html` · `reports.js` |
 | `/driver` | Driver links — how they work, open a link | `driver.html` · `driver.js` |
 | `/driver/:token` | Driver trip page — milestones + POD (legacy `/d/:token` still works) | `driver-trip.html` · `driver-trip.js` |
-| `/settings` | Settings — install, preferences, offline queue, storage | `settings.html` · `settings.js` |
-| `/help` | Help — workflow, module guide, offline, limits | `help.html` · `help.js` |
+| `/notifications` | Notifications — live alerts, read-state, filters | `notifications.html` · `notifications.js` |
+| `/profile` | Profile — local operator profile (no sign-in yet) | `profile.html` · `profile.js` |
+| `/settings` | Settings — company, defaults, notifications, appearance, install, queue, storage, export | `settings.html` · `settings.js` |
+| `/about` · `/contact` | About / Contact (GitHub + draft-and-copy) | `about.html` · `contact.html` |
+| `/privacy` · `/terms` | Privacy policy / Terms of use | `privacy.html` · `terms.html` |
+| `/help` | Help & FAQ — searchable FAQ, workflow, module guide, offline, limits | `help.html` · `help.js` |
 | `/offline` | Offline fallback page | `offline.html` |
 
 Legacy v2 links keep working: `/#payments` (and every other `#view`)
@@ -145,19 +177,25 @@ curl -s localhost:8787/api/consignments -H 'content-type: application/json' -d '
 ```
 src/core.mjs        Store, milestones, POD→payment, alerts, analytics, CSV
 src/templates.mjs   Message templates + wa.me links
-src/layout.mjs      Shared app shell: grouped sidebar, top bar, breadcrumbs, bottom nav
+src/layout.mjs      Brand + shell: sidebar, header (search/bell/profile), footer, onboarding
 src/server.mjs      Zero-dep HTTP server: page routes + API + static assets
 public/pages/*.html One view file per module (landing … offline, not-found)
 public/js/shared.js Shared client: API, offline queue, dialogs, table, PWA install
 public/js/*.js      One script per module (dashboard.js, payments.js, …)
 public/styles.css   Shared responsive UI (sidebar / bottom nav / print)
+public/logo.svg · favicon.svg                  Route-link brand mark
 public/manifest.webmanifest · sw.js · icons/   PWA (precaches all routes)
 public/app.js       Legacy v2 shim: /#view → module route
 test/               Core + API + route/PWA tests
 ```
 
-## Deliberately not built
+## Deliberately not built / honest gaps
 
 Live GPS, route optimisation, freight matching, payments/credit, OCR,
 auto-messaging, multi-user auth. Those are the big TMS platforms' game;
 LRLink wins on POD-to-payment for operators they don't serve.
+
+Known gaps, stated in-product: no production database on this deployment
+(ephemeral `/tmp` storage), no account sign-in (local profile only), no
+POD photo binary storage (reference only), no support inbox backend
+(Contact drafts locally and links to GitHub issues).

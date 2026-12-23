@@ -1,4 +1,50 @@
 <h2>Settings</h2>
+<p class="mut">Company profile, defaults, notifications and appearance — saved on this device.
+Storage limits are stated plainly below, not buried.</p>
+
+<div class="card"><h3>Company profile</h3>
+  <form class="grid" id="companyForm">
+    <label>Company name<input id="setCompany" placeholder="Your company" autocomplete="organization"></label>
+    <label>Contact email<input id="setCompanyEmail" type="email" placeholder="ops@company.com"></label>
+    <label>Contact phone<input id="setCompanyPhone" placeholder="+1 415 555 0142"></label>
+    <label>Timezone<input id="setTimezone" placeholder="e.g. Europe/Amsterdam"></label>
+    <label style="grid-column:1/-1">Address<input id="setAddress" placeholder="Street, city, country (for statements)"></label>
+    <div><button class="btn" style="margin-top:22px">Save company profile</button></div>
+  </form>
+  <p class="mut">Company name pre-fills the shipper on new consignments and heads printed statements.
+  Your personal details live in <a href="/profile">Profile</a>.</p>
+</div>
+
+<div class="card"><h3>Defaults for new consignments</h3>
+  <form class="grid" id="defaultsForm">
+    <label>Default currency<select id="setCurrency"><option>USD</option><option>EUR</option><option>GBP</option><option>AED</option><option>SGD</option><option>AUD</option><option>INR</option><option>JPY</option><option>CNY</option><option>CHF</option><option>CAD</option><option>ZAR</option></select></label>
+    <label>Payment terms (days from POD)<input id="setTerms" type="number" min="0" max="365" value="15"></label>
+    <label>Default priority<select id="setPriority"><option>standard</option><option>express</option><option>critical</option></select></label>
+    <div><button class="btn" style="margin-top:22px">Save defaults</button></div>
+  </form>
+</div>
+
+<div class="card"><h3>Notification preferences</h3>
+  <p class="mut">Which live alerts appear in the header bell and <a href="/notifications">Notifications</a>.
+  These are in-app alerts only — LRLink never auto-sends messages or email.</p>
+  <form id="notifyForm" class="checks">
+    <label><input type="checkbox" id="notifyOverdue"> Overdue payments</label>
+    <label><input type="checkbox" id="notifyDueSoon"> Payments due soon</label>
+    <label><input type="checkbox" id="notifyDocument"> Transport-document expiry</label>
+    <label><input type="checkbox" id="notifyPod"> Consignments awaiting proof of delivery</label>
+    <div><button class="btn">Save notification preferences</button></div>
+  </form>
+</div>
+
+<div class="card"><h3>Appearance</h3>
+  <form class="grid" id="appearanceForm">
+    <label>Theme<select id="setTheme"><option value="system">System</option>
+      <option value="light">Light</option><option value="dark">Dark — Night Freight</option></select></label>
+    <div><button class="btn" style="margin-top:22px">Save appearance</button></div>
+  </form>
+  <p class="mut">Applies immediately and is remembered on this device.</p>
+</div>
+
 <div class="card" id="installCard">
   <h3>Install LRLink as an app</h3>
   <p><button class="btn" type="button" id="installBtn2">Install LRLink</button></p>
@@ -10,34 +56,41 @@
   <p class="mut">Installed LRLink works offline: every module page is saved on-device, and any updates
   you enter are queued locally and synced later — never silently lost.</p>
 </div>
-<div class="card"><h3>Preferences (saved on this device)</h3>
-  <form class="grid" id="settingsForm">
-    <label>Company name<input id="setCompany" placeholder="Your company"></label>
-    <label>Default currency<select id="setCurrency"><option>USD</option><option>EUR</option><option>GBP</option><option>AED</option><option>SGD</option><option>AUD</option><option>INR</option><option>JPY</option><option>CNY</option><option>CHF</option><option>CAD</option><option>ZAR</option></select></label>
-    <div><button class="btn" style="margin-top:22px">Save settings</button></div>
-  </form>
-  <p class="mut">Company name pre-fills the shipper on new consignments and heads printed statements.</p>
-</div>
+
 <div class="card"><h3>Offline queue</h3><div id="queueList"></div>
   <button class="btn ghost" type="button" id="syncBtn">Sync now</button>
   <p class="mut">Writes made offline are stored in this browser's local storage and replayed to the
   API on reconnect. The service worker never caches API responses, so consignment data is never
   served stale and a write is never faked.</p>
 </div>
-<div class="card"><h3>Data &amp; storage</h3>
+
+<div class="card"><h3>Data, storage &amp; export</h3>
   <p id="healthInfo" class="mut">Checking service…</p>
   <p><b>Honest caveat:</b> this deployment stores consignments in ephemeral server storage
   (<code>/tmp</code> on the hosting platform). Data can reset when the server instance recycles —
-  treat this as a demo/pilot workspace, export CSV from <a href="/consignments">Consignments</a>
-  for records you must keep, and point <code>LRLINK_DATA</code> at durable storage (or a database)
-  before relying on it for live operations.</p>
+  treat this as a demo/pilot workspace, export CSV for records you must keep, and point
+  <code>LRLINK_DATA</code> at durable storage (or a database) before relying on it for live operations.
+  There is no production database claim here.</p>
   <p class="mut">Operator API can be locked with <code>LRLINK_TOKEN</code> (header
   <code>x-lrlink-token</code>). Do not expose the operator dashboard publicly without a token + HTTPS.
   Driver links are unguessable, trip-limited (14 days) and show only that trip.</p>
+  <div class="toolbar">
+    <button class="btn ghost" type="button" id="exportCsvBtn">Export consignments (CSV)</button>
+    <button class="btn ghost" type="button" id="exportSettingsBtn">Export settings &amp; profile (JSON)</button>
+    <button class="btn ghost" type="button" id="replayTourBtn">Replay welcome tour</button>
+  </div>
 </div>
+
 <div class="card"><h3>Sample data</h3>
   <p class="mut">Six international sample consignments (Rotterdam→Hamburg, Singapore→Kuala Lumpur,
   Chicago→Toronto, Dubai→Riyadh, Sydney→Melbourne, London→Paris) covering in-transit, overdue,
-  due-soon, paid and document-alert states.</p>
+  due-soon, paid and document-alert states. Sample data is labelled as such — never presented as real customers.</p>
   <button class="btn ghost" type="button" id="seedBtn">Load sample data</button>
+</div>
+
+<div class="card danger"><h3>Danger zone</h3>
+  <p class="mut">Clear everything LRLink stored in <b>this browser</b>: profile, settings,
+  notification read-state, onboarding state and the offline queue. Consignments on the server are
+  not deleted by this. You will be asked to confirm.</p>
+  <button class="btn ghost" type="button" id="clearLocalBtn">Clear local data on this device</button>
 </div>

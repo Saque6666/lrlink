@@ -5,7 +5,7 @@
     "productivity",
     "utilities"
   ],
-  "description": "Track consignments, capture proof of delivery, and get paid on time. Driver milestone links, receivables aging, and analytics for freight operators anywhere.",
+  "description": "Dispatch to payment: consignments, no-app driver milestone links, proof of delivery, document alerts and receivables for freight operators anywhere.",
   "display": "standalone",
   "icons": [
     {
@@ -71,6 +71,17 @@
       "name": "Reports",
       "short_name": "Reports",
       "url": "/reports",
+      "icons": [
+        {
+          "sizes": "192x192",
+          "src": "/icons/icon-192.png"
+        }
+      ]
+    },
+    {
+      "name": "Notifications",
+      "short_name": "Alerts",
+      "url": "/notifications",
       "icons": [
         {
           "sizes": "192x192",

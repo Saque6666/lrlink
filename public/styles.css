@@ -1,4 +1,4 @@
-/* LRLink v3.1 — "Night Freight" design system.
+/* LRLink v4 — "Night Freight" design system.
    Same product-grade polish as ExportDoc Copilot (soft cards, grouped
    sidebar, hero, pills, focus rings, mobile bottom nav) but a distinct
    logistics identity: midnight-navy control tower + hi-vis amber/orange
@@ -187,3 +187,128 @@ pre{white-space:pre-wrap;background:var(--navy);color:#dbe7f5;padding:15px;borde
   .print-head{display:block;border-bottom:3px solid var(--amber);margin-bottom:16px;padding-bottom:8px}
   .print-head h1{font-size:20px;margin:0}
 }
+
+/* ===== LRLink v4 flagship product layer =====
+   Brand tokens: Night Freight navy #0b1f3a, amber #f59e0b, orange #f97316.
+   Typography: system stack, tight display headings, tabular KPI numerals. */
+:root{--font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif}
+body{font-family:var(--font)}
+h1,h2{letter-spacing:-.02em}
+.kpi b{font-variant-numeric:tabular-nums}
+.skip{position:absolute;left:-9999px;top:0;background:var(--navy);color:#fff;padding:10px 16px;z-index:100;border-radius:0 0 10px 0}
+.skip:focus{left:0}
+.logo-mark{border-radius:9px;flex:none}
+.wordmark{font-weight:800;letter-spacing:-.01em;line-height:1.1}
+.wordmark .wm-lr{color:var(--amber)}
+.wordmark small{display:block;font-weight:650}
+.ic{flex:none;vertical-align:-3px}
+nav.side a[data-nav] .ic{opacity:.92}
+.nav-badge{margin-left:auto;background:var(--bad);color:#fff;border-radius:99px;font-size:11px;font-weight:800;padding:1px 7px}
+.shell-driver{grid-template-columns:1fr}
+.driver-top .top-brand{display:flex}
+.site-menu-btn{display:none}
+
+/* Header actions: search dropdown, bell, profile */
+.top-search{position:relative;display:flex;align-items:center}
+.top-search .search-ic{position:absolute;left:11px;color:var(--mut);display:flex}
+.top-search input{padding-left:34px;padding-right:30px}
+.top-search kbd{position:absolute;right:10px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;font-size:11px;color:var(--mut);background:var(--card)}
+.search-results{position:absolute;top:calc(100% + 8px);right:0;width:min(380px,90vw);background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-lift);padding:6px;z-index:40}
+.search-results a{display:block;padding:9px 11px;border-radius:9px;text-decoration:none;color:var(--ink)}
+.search-results a:hover{background:var(--amber-soft)}
+.search-results a span{display:block;color:var(--mut);font-size:13px}
+.search-results .search-all{color:var(--sky);font-weight:650}
+.menu-wrap{position:relative}
+.icon-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.icon-btn:hover{border-color:var(--amber);background:var(--amber-soft)}
+.bell-badge{position:absolute;top:-6px;right:-6px;background:var(--bad);color:#fff;border-radius:99px;font-size:11px;font-weight:800;padding:1px 6px;min-width:20px;text-align:center}
+.avatar-btn{display:inline-flex;align-items:center;gap:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:4px 14px 4px 4px;min-height:44px;font-weight:650}
+.avatar-btn:hover{border-color:var(--amber)}
+.avatar{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--navy3),var(--navy));color:#fbbf24;font-weight:800;font-size:14px;flex:none;border:2px solid var(--amber)}
+.avatar-lg{width:64px;height:64px;font-size:22px}
+.menu-panel{position:absolute;top:calc(100% + 8px);right:0;width:min(340px,92vw);background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow-lift);padding:8px;z-index:40}
+.menu-panel>a{display:flex;gap:9px;align-items:center;padding:10px 11px;border-radius:10px;text-decoration:none;color:var(--ink);font-weight:600;font-size:14.5px}
+.menu-panel>a:hover{background:var(--amber-soft)}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 11px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.panel-foot{display:block;padding:10px 11px;border-top:1px solid var(--line);font-weight:650;text-decoration:none}
+.panel-empty{padding:12px}
+.link-btn{background:none;border:0;color:var(--sky);font-weight:650;padding:4px}
+.notif-row{display:block;padding:10px 11px;border-radius:10px;text-decoration:none;color:var(--ink)}
+.notif-row:hover{background:var(--amber-soft)}
+.notif-row span{display:block;color:var(--mut);font-size:13px}
+.notif-row.unread{border-left:4px solid var(--amber)}
+.notif-row.read{opacity:.72}
+
+/* Footer */
+.site-footer{margin-top:34px;background:linear-gradient(180deg,var(--navy),var(--navy2));color:#dbe7f5;border-top:3px solid var(--amber)}
+.foot-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:26px;max-width:1200px;margin:0 auto;padding:36px 22px 22px}
+.foot-brand p{color:#a9c2de;font-size:14px;max-width:340px}
+.foot-logo{display:flex;gap:11px;align-items:center;text-decoration:none;color:#fff;font-size:21px}
+.foot-logo .wordmark small{color:#fbbf24;font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+.site-footer h4{margin:2px 0 12px;color:#fff;font-size:13px;text-transform:uppercase;letter-spacing:.08em}
+.site-footer nav a{display:block;color:#c7d8ec;text-decoration:none;padding:4px 0;font-size:14.5px}
+.site-footer nav a:hover{color:#fbbf24}
+.foot-base{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;max-width:1200px;margin:0 auto;padding:16px 22px 22px;border-top:1px dashed rgba(245,158,11,.4);color:#8fb0d4;font-size:13px}
+
+/* Public page hero, prose, FAQ */
+.page-hero{background:radial-gradient(560px 260px at 88% -10%,rgba(245,158,11,.38),transparent 60%),linear-gradient(135deg,var(--navy),var(--navy2) 60%,#7c2d12 135%);color:#fff;border-radius:22px;padding:36px 34px;margin:6px 0 20px;box-shadow:var(--shadow-lift)}
+.page-hero .pill{display:inline-block;background:rgba(245,158,11,.18);border:1px solid rgba(251,191,36,.7);color:#fde68a;border-radius:99px;padding:3px 13px;font-size:13px;font-weight:700}
+.page-hero h1{font-size:36px;line-height:1.15;margin:14px 0;letter-spacing:-.02em}
+.page-hero .hero-sub{color:#dbe7f5;font-size:16.5px;max-width:780px;margin:0}
+.prose{line-height:1.7}
+.prose h2{font-size:21px;margin:24px 0 8px;padding:0}
+.prose h2::before{display:none}
+.prose li{margin:5px 0}
+.faq details{border-bottom:1px dashed var(--line);padding:6px 0}
+.faq summary{cursor:pointer;font-weight:700;padding:9px 2px;min-height:44px}
+.faq summary:hover{color:var(--brand)}
+.faq details p{color:var(--mut);margin:2px 2px 12px}
+.hero-live-label{color:#c7d8ec;font-size:13px;font-weight:650;margin:20px 0 0}
+
+/* Notifications, profile, settings */
+.notif{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
+.notif.unread{border-left:5px solid var(--amber)}
+.notif.read{opacity:.78}
+.notif-main p{margin:5px 0 0}
+.profile-head{display:flex;gap:18px;align-items:center}
+.progress{height:9px;background:var(--chip);border-radius:99px;overflow:hidden;max-width:340px;margin-top:9px}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--amber),var(--brand));border-radius:99px;transition:width .3s ease}
+.checks{display:flex;flex-direction:column;gap:13px}
+.checks label{display:flex;gap:10px;align-items:center;font-weight:600;min-height:32px}
+.checks input[type=checkbox]{width:20px;height:20px;accent-color:var(--brand)}
+.card.danger{border-color:var(--bad)}
+.empty h3{color:var(--ink)}
+
+/* Onboarding, skeleton, toast polish */
+dialog.onboard{max-width:620px}
+.onboard-brand{display:flex;gap:15px;align-items:center}
+.onboard-brand h3{margin:0;font-size:23px}
+.onboard-brand p{margin:2px 0 0}
+.skeleton{height:92px;border-radius:var(--radius);background:linear-gradient(100deg,var(--chip) 40%,var(--amber-soft) 50%,var(--chip) 60%);background-size:200% 100%;animation:shimmer 1.3s infinite;margin:12px 0}
+@keyframes shimmer{to{background-position:-200% 0}}
+.toast{font-weight:600}
+
+/* Explicit appearance choice beats system preference */
+html[data-theme="dark"]{--bg:#0a1424;--card:#122036;--ink:#eef3fa;--mut:#a9bacc;--line:#223650;--chip:#1a2c47;--amber-soft:#3a2c07;--sky-soft:#0c2d42;--bad-soft:#3d1712;--warn-soft:#3a2a08;--ok-soft:#0b2e20;--shadow:0 1px 3px rgba(0,0,0,.4);--shadow-lift:0 14px 30px -16px rgba(0,0,0,.7)}
+html[data-theme="light"]{--bg:#f5f6f8;--card:#fff;--ink:#101c2c;--mut:#5a6a7d;--line:#e2e7ee;--chip:#eef2f7;--amber-soft:#fef3c7;--sky-soft:#e0f2fe;--bad-soft:#fef3f2;--warn-soft:#fff7e6;--ok-soft:#ecfdf3}
+
+@media(max-width:900px){
+  .foot-grid{grid-template-columns:1fr 1fr;padding:28px 18px 16px}
+  .foot-brand{grid-column:1/-1}
+  .page-hero{padding:28px 20px}.page-hero h1{font-size:28px}
+  .avatar-name{display:none}
+  .avatar-btn{padding:3px}
+  .top .btn[href="/consignments/new"]{display:none}
+  .site-menu-btn{display:inline-flex;background:transparent;border-color:rgba(255,255,255,.4);color:#fff}
+  .site-nav{display:none;position:absolute;top:100%;left:0;right:0;background:var(--navy);flex-direction:column;padding:10px 18px 16px;gap:4px;border-bottom:3px solid var(--amber)}
+  .site-nav.open{display:flex}
+  .site-nav a{padding:11px 4px;border-bottom:1px dashed rgba(255,255,255,.18)}
+  .site-top{position:sticky}
+  .notif{flex-direction:column}
+  .profile-head{align-items:flex-start}
+}
+@media print{.site-footer,.menu-wrap,.onboard{display:none!important}}
+.bottomnav a{display:flex;flex-direction:column;align-items:center;gap:2px}
+.side-brand .wordmark small{color:#fbbf24;font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+.top-brand .wordmark small{color:var(--brand);font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+.site-top .top-brand .wordmark small{color:#fbbf24}

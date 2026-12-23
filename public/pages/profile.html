@@ -1,0 +1,33 @@
+<h2>Profile</h2>
+<p class="mut">Your operator identity in this workspace. LRLink has no account sign-in yet — this
+profile is a <b>local profile stored only on this device</b>, used for the header avatar, printed
+statements and defaults. It is not uploaded as an account.</p>
+<div class="card profile-head">
+  <span class="avatar avatar-lg" id="profileAvatar">LR</span>
+  <div><h3 id="profileDisplayName" style="margin:0">Operator</h3>
+  <p class="mut" id="profileDisplaySub">Local profile · no account sign-in yet</p>
+  <div class="progress" aria-label="Profile completeness"><i id="profileProgress" style="width:0%"></i></div>
+  <p class="mut" id="profileProgressText"></p></div>
+</div>
+<div class="card"><h3>Operator details</h3>
+  <form class="grid" id="profileForm">
+    <label>Full name<input name="name" autocomplete="name" placeholder="Your name"></label>
+    <label>Role<select name="role"><option>Operator</option><option>Dispatch</option>
+      <option>Owner</option><option>Accounts</option><option>Driver coordinator</option></select></label>
+    <label>Company<input name="company" autocomplete="organization" placeholder="Your company"></label>
+    <label>Email (local only)<input name="email" type="email" autocomplete="email" placeholder="you@company.com"></label>
+    <label>Phone<input name="phone" autocomplete="tel" placeholder="+1 415 555 0142"></label>
+    <label>Timezone<input name="timezone" placeholder="e.g. Europe/Amsterdam"></label>
+    <div><button class="btn" style="margin-top:22px">Save profile</button></div>
+  </form>
+</div>
+<div class="card"><h3>Workspace</h3>
+  <p class="mut">Replay the welcome tour, export your local profile + settings as JSON, or jump to
+  notification preferences.</p>
+  <div class="toolbar">
+    <button class="btn ghost" type="button" id="replayTour">Replay welcome tour</button>
+    <button class="btn ghost" type="button" id="exportProfile">Export profile &amp; settings (JSON)</button>
+    <a class="btn ghost" href="/settings">Settings</a>
+    <a class="btn ghost" href="/notifications">Notifications</a>
+  </div>
+</div>
