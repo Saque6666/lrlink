@@ -1,5 +1,5 @@
 'use strict';
-/* LRLink v4 shared module — loaded by every page before its own script.
+/* LRLink v4.1 shared module — loaded by every page before its own script.
    Owns: formatting, API access, the offline mutation queue (same
    localStorage key as v2 so queued writes survive the upgrade),
    banners, toast, dialogs, consignment table + actions, PWA install,
@@ -60,11 +60,13 @@
     return j;
   }
   async function write(path, payload, what) {
-    if (!navigator.onLine) { queueWrite(path, payload, what); return { queued: true }; }
+    if (!navigator.onLine) { queueWrite(path, payload, what); markInstallEngaged(); return { queued: true }; }
     try {
-      return await api(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) });
+      const r = await api(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) });
+      markInstallEngaged(); // first consignment / POD / payment = engaged
+      return r;
     } catch (e) {
-      if (e.message === 'offline' || e instanceof TypeError) { queueWrite(path, payload, what); return { queued: true }; }
+      if (e.message === 'offline' || e instanceof TypeError) { queueWrite(path, payload, what); markInstallEngaged(); return { queued: true }; }
       throw e;
     }
   }
@@ -281,10 +283,16 @@
       });
       panel.addEventListener('click', (e) => e.stopPropagation());
     }
-    document.addEventListener('click', () =>
-      pairs.forEach(([, pid]) => { const p = $(pid); if (p) p.hidden = true; }));
+    const closeMenus = (refocus) => pairs.forEach(([bid, pid]) => {
+      const p = $(pid), b = $(bid);
+      if (p && !p.hidden && refocus && b) b.focus();
+      if (p) p.hidden = true;
+      if (b) b.setAttribute('aria-expanded', 'false');
+    });
+    document.addEventListener('click', () => closeMenus(false));
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') pairs.forEach(([, pid]) => { const p = $(pid); if (p) p.hidden = true; });
+      if (e.key === 'Escape') { closeMenus(true);
+        const box = $('searchResults'); if (box) box.hidden = true; }
       if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')) {
         const gs = $('globalSearch'); if (gs) { e.preventDefault(); gs.focus(); }
       }
@@ -340,19 +348,191 @@
     dlg.addEventListener('cancel', () => localStorage.setItem(ONBOARD_KEY, new Date().toISOString()));
   }
 
-  /* ---------- PWA install + service worker ---------- */
+  /* ---------- PWA install popup + service worker ----------
+     Decision rules live in /js/install-core.js (pure, unit-tested):
+     engagement-gated, dismissal cooldown, never standalone/driver.
+     This section owns the beforeinstallprompt capture, the popup UI,
+     the iOS instructions variant and appinstalled handling. */
+  const IC = window.LRInstallCore || {};
+  const INSTALL_KEYS = { dismissedAt: 'lrlink-install-dismissed-at',
+    dismissCount: 'lrlink-install-dismiss-count',
+    installed: 'lrlink-install-installed', views: 'lrlink-page-views' };
+  const lsNum = (k) => { const n = Number(localStorage.getItem(k)); return Number.isFinite(n) ? n : 0; };
+  let installEngaged = false;   // set by write()/seed or the 25s timer
+  let installShown = false;     // at most once per page load
+  let installPrevFocus = null;
+
+  const installPlatform = () => IC.platform
+    ? IC.platform(navigator.userAgent, navigator.maxTouchPoints) : 'desktop';
+  const installStandalone = () => IC.isStandalone ? IC.isStandalone(window) : false;
+
+  function renderInstallBtn() {
+    const b = $('installBtn'); if (!b) return;
+    const canPrompt = !!state.deferredInstall;
+    const ios = installPlatform().startsWith('ios');
+    b.style.display = (!installStandalone() &&
+      !localStorage.getItem(INSTALL_KEYS.installed) && (canPrompt || ios)) ? '' : 'none';
+  }
+
+  function installPopupEl() {
+    let el = $('installPop');
+    if (el) return el;
+    el = document.createElement('div');
+    el.className = 'install-pop'; el.id = 'installPop'; el.hidden = true;
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-modal', 'false');
+    el.setAttribute('aria-labelledby', 'installPopTitle');
+    el.setAttribute('aria-describedby', 'installPopText');
+    el.tabIndex = -1;
+    el.innerHTML = `
+      <img src="/icons/icon-192.png" alt="" width="52" height="52" class="install-pop-icon">
+      <div class="install-pop-body">
+        <b id="installPopTitle">Install LRLink</b>
+        <p id="installPopText">Dispatch to payment from your home screen — opens
+          full-screen, works offline, and queued updates sync when you reconnect.</p>
+        <ol class="install-steps" id="installSteps" hidden></ol>
+        <div class="install-actions">
+          <button class="btn" type="button" id="installPopBtn">Install app</button>
+          <button class="btn ghost" type="button" id="installPopLater">Not now</button>
+        </div>
+      </div>
+      <button class="install-x" type="button" id="installPopClose"
+        aria-label="Dismiss install prompt">×</button>`;
+    document.body.appendChild(el);
+    $('installPopBtn').addEventListener('click', onInstallPopPrimary);
+    $('installPopLater').addEventListener('click', () => dismissInstallPopup(true));
+    $('installPopClose').addEventListener('click', () => dismissInstallPopup(true));
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { e.stopPropagation(); dismissInstallPopup(true); }
+    });
+    return el;
+  }
+
+  function showInstallPopup(variant) {
+    const el = installPopupEl();
+    const steps = $('installSteps'), primary = $('installPopBtn');
+    if (variant === 'ios') {
+      steps.hidden = false;
+      steps.innerHTML = '<li>Tap the <b>Share</b> button in Safari</li>' +
+        '<li>Choose <b>Add to Home Screen</b></li><li>Tap <b>Add</b> — done</li>';
+      primary.textContent = 'Got it';
+    } else if (variant === 'ios-other') {
+      steps.hidden = false;
+      steps.innerHTML = '<li>Open <b>lrlink.vercel.app</b> in <b>Safari</b></li>' +
+        '<li>Tap <b>Share → Add to Home Screen</b></li>';
+      primary.textContent = 'Got it';
+    } else {
+      steps.hidden = true; steps.innerHTML = '';
+      primary.textContent = 'Install app';
+    }
+    el.dataset.variant = variant;
+    installPrevFocus = document.activeElement;
+    el.hidden = false;
+    installShown = true;
+    el.focus({ preventScroll: true });
+  }
+
+  function hideInstallPopup() {
+    const el = $('installPop'); if (el) el.hidden = true;
+    if (installPrevFocus && document.contains(installPrevFocus))
+      installPrevFocus.focus({ preventScroll: true });
+    installPrevFocus = null;
+  }
+
+  function dismissInstallPopup(remember) {
+    hideInstallPopup();
+    if (remember) {
+      localStorage.setItem(INSTALL_KEYS.dismissedAt, String(Date.now()));
+      localStorage.setItem(INSTALL_KEYS.dismissCount,
+        String(lsNum(INSTALL_KEYS.dismissCount) + 1));
+    }
+  }
+
+  async function onInstallPopPrimary() {
+    const variant = $('installPop')?.dataset.variant;
+    if (variant === 'ios' || variant === 'ios-other') { dismissInstallPopup(true); return; }
+    await promptInstall();
+  }
+
+  /* Fire the captured native prompt exactly once; a native dismissal
+     counts as a dismissal (cooldown), acceptance marks installed. */
+  async function promptInstall() {
+    const deferred = state.deferredInstall;
+    if (!deferred) return false;
+    state.deferredInstall = null;
+    hideInstallPopup();
+    deferred.prompt();
+    const choice = await deferred.userChoice.catch(() => ({ outcome: 'dismissed' }));
+    if (choice.outcome === 'accepted') {
+      localStorage.setItem(INSTALL_KEYS.installed, new Date().toISOString());
+      toast('Installing LRLink…');
+    } else {
+      localStorage.setItem(INSTALL_KEYS.dismissedAt, String(Date.now()));
+      localStorage.setItem(INSTALL_KEYS.dismissCount,
+        String(lsNum(INSTALL_KEYS.dismissCount) + 1));
+    }
+    renderInstallBtn();
+    return true;
+  }
+
+  function maybeShowInstall() {
+    if (installShown || !IC.decideInstall) return;
+    const onboard = $('onboardDlg');
+    const decision = IC.decideInstall({
+      now: Date.now(),
+      standalone: installStandalone(),
+      installed: !!localStorage.getItem(INSTALL_KEYS.installed),
+      dismissedAt: lsNum(INSTALL_KEYS.dismissedAt) || null,
+      dismissCount: lsNum(INSTALL_KEYS.dismissCount),
+      hasPrompt: !!state.deferredInstall,
+      platform: installPlatform(),
+      engaged: installEngaged || lsNum(INSTALL_KEYS.views) >= 2,
+      isDriverTrip,
+      dialogOpen: !!(onboard && onboard.open) || !!($('dlg') && $('dlg').open),
+      path: location.pathname,
+    });
+    if (decision.show) showInstallPopup(decision.variant);
+  }
+
+  /* Engagement signals: a successful write (first consignment, POD,
+     sample data…) or 25s on the page. A second page view also counts
+     (checked after a short delay so it never pops instantly). */
+  function markInstallEngaged() {
+    if (installEngaged) return;
+    installEngaged = true;
+    setTimeout(maybeShowInstall, 1500);
+  }
+
   async function installApp() {
-    if (state.deferredInstall) { state.deferredInstall.prompt(); await state.deferredInstall.userChoice; state.deferredInstall = null; }
-    else if (location.pathname !== '/settings') location.href = '/settings#installCard';
+    if (installStandalone()) { toast('LRLink is already installed on this device.'); return; }
+    if (state.deferredInstall) { await promptInstall(); return; }
+    const p = installPlatform();
+    if (p === 'ios-safari') { showInstallPopup('ios'); return; }
+    if (p === 'ios-other') { showInstallPopup('ios-other'); return; }
+    if (location.pathname !== '/settings') location.href = '/settings#installCard';
     else toast('Use the install instructions above for your device.');
   }
-  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); state.deferredInstall = e;
-    const b = $('installBtn'); if (b) b.style.display = ''; });
-  window.addEventListener('appinstalled', () => { toast('LRLink installed 🎉');
-    const b = $('installBtn'); if (b) b.style.display = 'none'; });
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault(); // we show our own popup at an engaged moment
+    state.deferredInstall = e;
+    renderInstallBtn();
+    setTimeout(maybeShowInstall, IC.MIN_DELAY_MS || 4000);
+  });
+  window.addEventListener('appinstalled', () => {
+    localStorage.setItem(INSTALL_KEYS.installed, new Date().toISOString());
+    state.deferredInstall = null;
+    hideInstallPopup(); renderInstallBtn();
+    toast('LRLink installed 🎉');
+  });
   if ('serviceWorker' in navigator) {
+    const hadController = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.register('/sw.js').then((reg) => {
-      reg.addEventListener('updatefound', () => toast('A new LRLink version is ready — reopen the app to update.'));
+      // Only announce an update when replacing an existing version —
+      // updatefound also fires on the very first install.
+      reg.addEventListener('updatefound', () => {
+        if (hadController) toast('A new LRLink version is ready — reopen the app to update.');
+      });
     }).catch(() => {});
     navigator.serviceWorker.addEventListener('message', (e) => { if (e.data === 'TRY_SYNC_QUEUE') syncQueue(); });
   }
@@ -370,6 +550,15 @@
     });
     const cancel = $('dlgCancel'); if (cancel) cancel.addEventListener('click', () => $('dlg').close());
     const ib = $('installBtn'); if (ib) ib.addEventListener('click', installApp);
+    if (!isDriverTrip) {
+      localStorage.setItem(INSTALL_KEYS.views,
+        String(Math.min(99, lsNum(INSTALL_KEYS.views) + 1)));
+      renderInstallBtn();
+      // Returning visitor (2nd+ view): eligible after a short delay.
+      // First visit: only after 25s on page or a successful write.
+      setTimeout(maybeShowInstall, IC.MIN_DELAY_MS || 4000);
+      setTimeout(markInstallEngaged, IC.ENGAGE_DELAY_MS || 25000);
+    }
     renderBanners(); syncQueue();
     renderProfileChrome(); wireMenus(); wireSearch(); wireOnboarding();
     refreshNotifications(); showOnboarding();
@@ -379,5 +568,6 @@
     api, write, toast, loadError, settings, state, getQueue, syncQueue, renderBanners,
     openDialog, openMilestone, openPod, openPaid, messages, seed, exportCsv, shareSummary, installApp,
     saveSettings, profile, saveProfile, initials, confirmDialog,
-    getNotifications, markNotificationsRead, refreshNotifications, showOnboarding };
+    getNotifications, markNotificationsRead, refreshNotifications, showOnboarding,
+    maybeShowInstall, showInstallPopup };
 })();

@@ -1,4 +1,4 @@
-# LRLink v4.0 — Dispatch to Payment (Flagship Multi-Page PWA)
+# LRLink v4.1 — Dispatch to Payment (Flagship Multi-Page PWA)
 
 **Live:** https://lrlink.vercel.app · Zero-dependency Node, no build step.
 
@@ -10,6 +10,21 @@ the dashboard shows due-soon / overdue / receivables aging so you chase
 money, not phone calls. Multi-currency, generic global routes.
 
 Driver link = **milestones only. Never live GPS.**
+
+## v4.1: cross-device verification + install popup
+
+- **Verified at 360/390/768/820/1280/1440px** (21 routes each,
+  headless Chromium): no horizontal overflow anywhere. Fixed the
+  3-row phone header, sideways-scrolling bottom nav, tablet card-mode
+  tables, toast-over-nav, first-install update toast, tap targets
+  and link contrast. Full checklist: `docs/DEVICE-VERIFICATION.md`.
+- **Install popup** — engagement-gated (2nd view / first write / 25s),
+  dismissible with a 14-day cooldown (60 days after 3 dismissals),
+  native `beforeinstallprompt` on Chromium, Share → Add to Home
+  Screen instructions on iOS Safari, hidden when standalone and on
+  driver links. Decision logic is pure + unit-tested
+  (`public/js/install-core.js`, `test/install.test.mjs`).
+- Manifest gained narrow/wide screenshots; SW cache `v4.1.0`.
 
 ## v4.0: complete product polish
 

@@ -4,7 +4,7 @@
 // distinct from sister products. Every module is its own route/view/script;
 // this file owns sidebar, app header (search, notifications, profile),
 // public header, full footer, onboarding, dialog and toast.
-export const VERSION = '4.0.0';
+export const VERSION = '4.1.0';
 export const BRAND = { name: 'LRLink', tagline: 'Consignment · Proof of delivery · Payment',
   navy: '#0b1f3a', amber: '#f59e0b', owner: 'Mohammed Saque N' };
 
@@ -243,6 +243,7 @@ ${driverTrip
 </div>
 ${driverTrip ? '' : bottomNav(active)}
 ${dialogAndToast}
+<script src="/js/install-core.js" defer></script>
 <script src="/js/shared.js" defer></script>
 ${script ? `<script src="/js/${esc(script)}" defer></script>` : ''}
 </body>
@@ -273,6 +274,7 @@ ${body}
 </main>
 ${siteFooter()}
 ${dialogAndToast}
+<script src="/js/install-core.js" defer></script>
 <script src="/js/shared.js" defer></script>
 ${script ? `<script src="/js/${esc(script)}" defer></script>` : ''}
 </body>

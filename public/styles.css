@@ -312,3 +312,96 @@ html[data-theme="light"]{--bg:#f5f6f8;--card:#fff;--ink:#101c2c;--mut:#5a6a7d;--
 .side-brand .wordmark small{color:#fbbf24;font-size:11px;text-transform:uppercase;letter-spacing:.05em}
 .top-brand .wordmark small{color:var(--brand);font-size:11px;text-transform:uppercase;letter-spacing:.04em}
 .site-top .top-brand .wordmark small{color:#fbbf24}
+
+/* ===== LRLink v4.1 cross-device + install popup layer =====
+   Verified at 360/390 (phone), 768/820 (tablet), 1280/1440 (desktop)
+   — see docs/DEVICE-VERIFICATION.md. Fixes found by that audit:
+   phone header wrapped to 3 rows (search resurfaced via a later
+   display:flex rule), tablet header wrapped the avatar, bottom nav
+   scrolled sideways hiding items, toast covered the bottom nav. */
+img{max-width:100%;height:auto}
+a{color:#0369a1} /* sky-700: >=4.5:1 on light surfaces (was #0284c7) */
+.badge{color:#075985}
+@media(prefers-color-scheme:dark){a{color:#38bdf8}.badge{color:#7dd3fc}}
+html[data-theme="dark"] a{color:#38bdf8}
+html[data-theme="dark"] .badge{color:#7dd3fc}
+html[data-theme="light"] a{color:#0369a1}
+html[data-theme="light"] .badge{color:#075985}
+.top-brand{min-height:44px}
+.rowbtns button,.rowbtns .rowlink{min-height:44px;padding:10px 13px;display:inline-flex;align-items:center}
+.site-footer nav a{display:flex;align-items:center;min-height:40px;padding:6px 0}
+.top-search{flex:1;min-width:0;max-width:340px}
+.top-search input{width:100%;min-width:0}
+@media(max-width:1100px){.top-search kbd{display:none}.top-search input{padding-right:13px}}
+
+/* Install popup — bottom sheet card, above the mobile bottom nav */
+.install-pop{position:fixed;left:50%;transform:translateX(-50%);
+  bottom:calc(18px + env(safe-area-inset-bottom));z-index:70;
+  width:min(460px,calc(100vw - 24px));display:flex;gap:14px;
+  background:var(--card);color:var(--ink);border:1px solid var(--line);
+  border-top:4px solid var(--amber);border-radius:18px;padding:18px;
+  box-shadow:var(--shadow-lift);animation:install-in .28s ease}
+.install-pop[hidden]{display:none}
+@keyframes install-in{from{opacity:0;transform:translate(-50%,16px)}to{opacity:1;transform:translate(-50%,0)}}
+.install-pop-icon{border-radius:12px;flex:none}
+.install-pop-body{flex:1;min-width:0}
+.install-pop-body b{font-size:17px}
+.install-pop-body p{margin:4px 0 0;color:var(--mut);font-size:14px}
+.install-steps{margin:10px 0 0;padding-left:20px;font-size:14.5px;line-height:1.65}
+.install-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.install-actions .btn{flex:1;min-width:120px}
+.install-x{flex:none;width:44px;height:44px;border:0;background:transparent;
+  color:var(--mut);font-size:24px;line-height:1;border-radius:10px;align-self:flex-start}
+.install-x:hover{background:var(--chip);color:var(--ink)}
+
+@media(max-width:900px){
+  /* Bottom nav: all 8 modules visible, no sideways scroll */
+  .bottomnav{overflow-x:visible}
+  .bottomnav a{flex:1 1 0;min-width:0;padding:8px 1px 7px;font-size:10px;letter-spacing:-.01em}
+  .bottomnav a span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  /* Toast + install popup sit above the bottom nav, never over it */
+  .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+  .install-pop{bottom:calc(76px + env(safe-area-inset-bottom))}
+  td{overflow-wrap:anywhere}
+}
+/* Tablet: real table (card mode is phone-only), compact padding */
+@media(min-width:701px) and (max-width:900px){
+  table{display:table}thead{display:table-header-group}
+  tbody{display:table-row-group}tr{display:table-row;padding:0}
+  td{display:table-cell;border-bottom:1px solid var(--line);padding:10px 9px}
+  th{padding:10px 9px}
+  th,td{font-size:13px}
+  .kpis{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+}
+/* Phone: one-row header. Search lives on the Consignments page and
+   breadcrumbs duplicate the page heading, so both yield space. */
+@media(max-width:700px){
+  .top{flex-wrap:nowrap;gap:8px;padding:8px 12px}
+  .top-search{display:none}
+  .crumbs{display:none}
+  .top .btn{padding:9px 12px;min-height:44px;white-space:nowrap}
+  .site-top .top-brand .wordmark small{display:none}
+  .site-top .btn{font-size:14px}
+  .hero h1{font-size:27px}
+  .page-hero h1{font-size:26px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpi{padding:14px 12px 12px 16px}.kpi b{font-size:22px}
+  .pipe div{min-width:calc(33.333% - 6px)}
+  .stepper div{min-width:calc(50% - 4px)}
+  .foot-grid{grid-template-columns:1fr 1fr;gap:18px}
+  .toolbar .btn{flex:1 1 auto}
+  form.grid{grid-template-columns:1fr}
+  .driver-wrap input,.driver-wrap select{font-size:16px} /* no iOS focus zoom */
+  input,select,textarea{font-size:16px}
+  .install-pop{padding:15px;gap:11px}
+  .install-pop-icon{width:44px;height:44px}
+}
+@media(max-width:400px){
+  .foot-grid{grid-template-columns:1fr}
+  .hero{padding:24px 16px 24px}
+  .card{padding:15px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+@media print{.install-pop{display:none!important}}

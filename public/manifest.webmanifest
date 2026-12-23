@@ -32,62 +32,78 @@
   "name": "LRLink \u2014 Consignment & POD-to-Payment",
   "orientation": "any",
   "scope": "/",
+  "screenshots": [
+    {
+      "form_factor": "narrow",
+      "label": "LRLink dashboard on a phone \u2014 KPIs, pipeline and alerts",
+      "sizes": "390x844",
+      "src": "/screenshots/dashboard-phone.png",
+      "type": "image/png"
+    },
+    {
+      "form_factor": "wide",
+      "label": "LRLink dashboard on desktop \u2014 consignments, POD and receivables",
+      "sizes": "1440x900",
+      "src": "/screenshots/dashboard-desktop.png",
+      "type": "image/png"
+    }
+  ],
   "short_name": "LRLink",
   "shortcuts": [
     {
+      "icons": [
+        {
+          "sizes": "192x192",
+          "src": "/icons/icon-192.png"
+        }
+      ],
       "name": "New consignment",
       "short_name": "New",
-      "url": "/consignments/new",
+      "url": "/consignments/new"
+    },
+    {
       "icons": [
         {
           "sizes": "192x192",
           "src": "/icons/icon-192.png"
         }
-      ]
-    },
-    {
+      ],
       "name": "Tracking",
       "short_name": "Tracking",
-      "url": "/tracking",
+      "url": "/tracking"
+    },
+    {
       "icons": [
         {
           "sizes": "192x192",
           "src": "/icons/icon-192.png"
         }
-      ]
-    },
-    {
+      ],
       "name": "Payments due",
       "short_name": "Payments",
-      "url": "/payments",
+      "url": "/payments"
+    },
+    {
       "icons": [
         {
           "sizes": "192x192",
           "src": "/icons/icon-192.png"
         }
-      ]
-    },
-    {
+      ],
       "name": "Reports",
       "short_name": "Reports",
-      "url": "/reports",
-      "icons": [
-        {
-          "sizes": "192x192",
-          "src": "/icons/icon-192.png"
-        }
-      ]
+      "url": "/reports"
     },
     {
-      "name": "Notifications",
-      "short_name": "Alerts",
-      "url": "/notifications",
       "icons": [
         {
           "sizes": "192x192",
           "src": "/icons/icon-192.png"
         }
-      ]
+      ],
+      "name": "Notifications",
+      "short_name": "Alerts",
+      "url": "/notifications"
     }
   ],
   "start_url": "/dashboard",

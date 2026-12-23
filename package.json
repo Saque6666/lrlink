@@ -1,5 +1,5 @@
 {
-  "description": "LRLink v4: flagship dispatch-to-payment PWA \u2014 consignments, driver milestone links, POD, document alerts, receivables, notifications, profile and settings. Night Freight navy/amber. Zero dependencies.",
+  "description": "LRLink v4.1: flagship dispatch-to-payment PWA \u2014 consignments, driver milestone links, POD, document alerts, receivables, notifications, profile and settings. Night Freight navy/amber. Zero dependencies.",
   "engines": {
     "node": ">=18"
   },
@@ -10,5 +10,5 @@
     "test": "node --test test/*.test.mjs"
   },
   "type": "module",
-  "version": "4.0.0"
+  "version": "4.1.0"
 }

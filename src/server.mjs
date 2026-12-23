@@ -24,7 +24,8 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; cha
   '.webmanifest': 'application/manifest+json; charset=utf-8', '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml' };
 const STATIC = new Set(['/app.js', '/styles.css', '/manifest.webmanifest', '/sw.js', '/logo.svg', '/favicon.svg',
   '/icons/icon-192.png', '/icons/icon-512.png', '/icons/maskable-512.png', '/icons/apple-touch-icon.png', '/icons/favicon-32.png']);
-const isStatic = (p) => STATIC.has(p) || /^\/js\/[a-z][a-z-]*\.js$/.test(p);
+const isStatic = (p) => STATIC.has(p) || /^\/js\/[a-z][a-z-]*\.js$/.test(p)
+  || /^\/screenshots\/[a-z0-9-]+\.png$/.test(p);
 function serveStatic(res, p) {
   const file = join(here, '..', 'public', p);
   if (!existsSync(file)) return json(res, 404, { error: 'not found' });
