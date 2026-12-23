@@ -1,24 +1,69 @@
-<!doctype html><html lang="ta"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LRLink — Driver update / டிரைவர் புதுப்பிப்பு</title>
-<style>body{font-family:system-ui,sans-serif;margin:20px;max-width:560px}button{display:block;width:100%;padding:16px;margin:10px 0;font-size:18px;border-radius:12px}input{width:100%;padding:12px;margin:6px 0;box-sizing:border-box}</style></head>
-<body><h1>LRLink</h1><div id="info">Loading…</div>
-<p>No app needed. Milestones only — no live GPS. / ஆப் தேவையில்லை. நிலைகள் மட்டும் — நேரடி GPS இல்லை.</p>
-<button onclick="mile('dispatched')">🚚 Dispatched / அனுப்பப்பட்டது</button>
-<button onclick="mile('in_transit')">🛣️ In transit / பயணத்தில்</button>
-<button onclick="mile('out_for_delivery')">📍 Out for delivery / டெலிவரிக்கு வெளியே</button>
-<button onclick="mile('delivered')">✅ Delivered / டெலிவரி ஆனது</button>
-<h2>POD / டெலிவரி ஆதாரம்</h2>
-<input id="receiver" placeholder="Receiver name / பெறுபவர் பெயர் *">
-<input id="photo" placeholder="POD photo ref (send photo on WhatsApp too)">
-<button onclick="pod()">Submit POD / POD சமர்ப்பிக்கவும்</button><pre id="out"></pre>
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>LRLink — Driver update</title>
+<meta name="theme-color" content="#0a5ac8">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/favicon-32.png"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<style>body{font-family:system-ui,sans-serif;margin:0;background:#f4f6fb;color:#14202e}
+main{max-width:560px;margin:0 auto;padding:20px}h1{font-size:22px}
+.card{background:#fff;border:1px solid #dfe6f0;border-radius:16px;padding:16px;margin:12px 0}
+button{display:block;width:100%;padding:16px;margin:10px 0;font-size:17px;border-radius:13px;border:1px solid #dfe6f0;background:#fff;cursor:pointer;text-align:left}
+button.primary{background:#0a5ac8;color:#fff;border:0;text-align:center;font-weight:700}
+button.done{background:#dcf2e8;border-color:#0b7a5c}
+input,select{width:100%;padding:13px;margin:6px 0;box-sizing:border-box;border:1px solid #dfe6f0;border-radius:11px;font:inherit}
+.mut{color:#5c6b7d}.banner{display:none;background:#fff3d6;color:#6b4a00;padding:12px 16px;border-radius:12px}
+.banner.show{display:block}</style></head>
+<body><main>
+<img src="/icons/icon-192.png" alt="" width="44" height="44" style="border-radius:10px">
+<h1>LRLink driver update</h1>
+<div class="banner" id="offline">📴 You're offline. Your update will be saved on this phone and sent automatically when you reconnect — nothing is lost.</div>
+<div class="card" id="info">Loading your trip…</div>
+<p class="mut">No app needed. Milestones only — no live GPS tracking.</p>
+<div id="miles"></div>
+<div class="card"><h2>Proof of delivery</h2>
+<input id="receiver" placeholder="Receiver name *" autocomplete="name">
+<input id="photo" placeholder="POD photo reference (also send the photo to dispatch)">
+<select id="condition"><option value="good">Condition: good</option><option value="damaged">Condition: damaged</option><option value="shortage">Condition: shortage</option></select>
+<button class="primary" onclick="pod()">Submit proof of delivery</button>
+<div id="out" class="mut"></div></div>
+</main>
 <script>
-const token=location.pathname.split('/d/')[1];
-async function api(p,o){const r=await fetch(p,o);const j=await r.json();if(!r.ok)throw new Error(j.error);return j}
-async function load(){try{const c=await api('/api/driver/'+token);
- document.getElementById('info').innerHTML=`<b>LR ${c.lrNumber}</b><br>${c.origin} → ${c.destination}<br>Vehicle: ${c.vehicleNumber||'-'}<br>Status: <b>${c.status}</b>${c.podRecorded?'<br>✅ POD recorded':''}`;
-}catch(e){document.getElementById('info').textContent='⚠️ '+e.message}}
-async function mile(s){try{await api(`/api/driver/${token}/milestone`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({status:s})});load()}catch(e){alert(e.message)}}
-async function pod(){try{await api(`/api/driver/${token}/pod`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({receiverName:document.getElementById('receiver').value,photoRef:document.getElementById('photo').value})});
- document.getElementById('out').textContent='✅ POD recorded. Please also send the POD photo on WhatsApp.';load()}catch(e){alert(e.message)}}
-load();
+const token = location.pathname.split('/d/')[1];
+const QUEUE_KEY = 'lrlink-driver-queue-v2';
+const STAGES = [['dispatched','🚚 Dispatched'],['in_transit','🛣️ In transit'],['out_for_delivery','📍 Out for delivery'],['delivered','✅ Delivered']];
+let current = null;
+const getQ = () => { try { return JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]'); } catch { return []; } };
+function banner(){ document.getElementById('offline').classList.toggle('show', !navigator.onLine || getQ().length > 0); }
+async function send(path, payload, what){
+  if (!navigator.onLine) { const q = getQ(); q.push({path, payload, what}); localStorage.setItem(QUEUE_KEY, JSON.stringify(q)); banner();
+    document.getElementById('out').textContent = '📴 Saved on this phone — "' + what + '" will send when you reconnect.'; return {queued:true}; }
+  try { const r = await fetch(path, {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify(payload)});
+    const j = await r.json().catch(()=>({})); if (!r.ok) throw new Error(j.error || 'failed'); return j;
+  } catch(e){ if (e instanceof TypeError) { const q = getQ(); q.push({path, payload, what}); localStorage.setItem(QUEUE_KEY, JSON.stringify(q)); banner();
+      document.getElementById('out').textContent = '📴 Saved on this phone — will send when you reconnect.'; return {queued:true}; } throw e; }
+}
+async function syncQ(){ const q = getQ(); if (!q.length || !navigator.onLine) return; const left = [];
+  for (const i of q){ try { const r = await fetch(i.path, {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify(i.payload)});
+    if (!r.ok && r.status === 503) left.push(i); } catch { left.push(i); } }
+  localStorage.setItem(QUEUE_KEY, JSON.stringify(left)); banner(); if (!left.length) load(); }
+async function load(){ try { const r = await fetch('/api/driver/' + token); const c = await r.json();
+    if (!r.ok) throw new Error(c.error); current = c;
+    document.getElementById('info').innerHTML = '<b>' + c.lrNumber + '</b><br>' + c.origin + ' → ' + c.destination +
+      '<br>Vehicle: ' + (c.vehicleNumber || '-') + '<br>Status: <b>' + c.status.replaceAll('_',' ') + '</b>' +
+      (c.podRecorded ? '<br>✅ Proof of delivery recorded' : '');
+    const idx = ['created','dispatched','in_transit','out_for_delivery','delivered'].indexOf(c.status);
+    document.getElementById('miles').innerHTML = STAGES.map(([s,label],i) =>
+      '<button class="' + (i+1 <= idx ? 'done' : '') + '" onclick="mile(\'' + s + '\')">' + label + (i+1 <= idx ? ' ✓' : '') + '</button>').join('');
+  } catch(e){ document.getElementById('info').textContent = '⚠️ ' + e.message; } banner(); }
+async function mile(s){ try { const r = await send('/api/driver/' + token + '/milestone', {status:s}, 'Milestone ' + s.replaceAll('_',' '));
+  if (!r.queued) load(); } catch(e){ alert(e.message); } }
+async function pod(){ const receiverName = document.getElementById('receiver').value.trim();
+  if (!receiverName) { alert('Receiver name is required'); return; }
+  try { const r = await send('/api/driver/' + token + '/pod',
+    {receiverName, photoRef: document.getElementById('photo').value, condition: document.getElementById('condition').value}, 'Proof of delivery');
+    if (!r.queued) { document.getElementById('out').textContent = '✅ Proof of delivery recorded. Please also send the POD photo to dispatch.'; load(); }
+  } catch(e){ alert(e.message); } }
+window.addEventListener('online', syncQ); window.addEventListener('offline', banner);
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(()=>{});
+load(); syncQ();
 </script></body></html>

@@ -1,14 +1,14 @@
 {
-  "description": "LRLink concierge MVP: POD-to-payment tracker for B2B consignments. Zero dependencies.",
+  "description": "LRLink v2: installable PWA for consignments, proof of delivery and POD-to-payment receivables. Zero dependencies.",
   "engines": {
     "node": ">=18"
   },
-  "name": "lrlink-concierge-mvp",
+  "name": "lrlink",
   "private": true,
   "scripts": {
     "start": "node src/server.mjs",
     "test": "node --test test/*.test.mjs"
   },
   "type": "module",
-  "version": "0.1.0"
+  "version": "2.0.0"
 }

@@ -1,125 +1,124 @@
-# LRLink — Concierge MVP (POD-to-Payment Wedge)
+# LRLink v2 — Consignment, Proof of Delivery & Payment (Installable PWA)
 
-Zero-dependency Node prototype for the LRLink concierge pilot.
-Source decisions: `../LOGISTICS-PRODUCTS.md` (Product 1) and
-`../../VALIDATION-REPORT.md` §6 (CONDITIONAL GO — concierge pilot only,
-≤20% of Ace's time, gates Day 14/30/60/90).
+**Live:** https://lrlink.vercel.app · Zero-dependency Node, no build step.
 
-## The wedge — read this before selling
+LRLink is for freight operators, shippers and dispatch desks anywhere:
+create a consignment, send the driver a no-app milestone link, capture
+proof of delivery (POD), and get paid on time. **The wedge is
+POD-to-payment** — the payment clock starts when POD is recorded, and
+the dashboard shows due-soon / overdue / receivables aging so you chase
+money, not phone calls. Tracking links alone are a commodity (large
+TMS/visibility platforms — Locus, FarEye, LogiNext, Fleetx, project44 —
+bundle tracking, driver apps, POD and analytics); LRLink stays focused
+on the shipper-side cash outcome, usable in minutes with no onboarding.
 
-**LRLink is NOT a tracking-link product.** A direct clone already exists:
-**LR Manager does WhatsApp driver-link tracking + POD photo + AI POD reading
-at ₹9/shipment (free starter)** — that kills any ₹15–40/shipment pricing for
-tracking alone (VALIDATION-REPORT §6).
+Driver link = **milestones only. Never live GPS.**
 
-LRLink's wedge is shipper-side:
+## Install as an app (PWA)
 
-1. **POD-to-payment** — the payment clock starts when POD is recorded;
-   dashboard shows due-soon / overdue / aging (1–7d, 8–30d, 30d+) so the
-   shipper chases money, not phone calls. *This is the product.*
-2. **E-way-bill expiry alerts** — warning ≤24h, critical ≤6h, expired.
-3. **Tamil in-person service** — Ace onboards dispatchers face-to-face in
-   Ambur–Vellore–Chennai; templates in Tamil + English.
-4. Driver no-app link = **milestones only. Never promise live GPS.**
+Open the live URL, then:
 
-Pricing anchor to test (hypothesis, not market data): do not price above
-the ₹9/shipment competitor anchor for tracking; charge for the
-POD-to-payment outcome/service (e.g. per-consignment concierge fee or a
-small monthly dispatch-desk fee) and let real-money pilots decide.
-Praise scores zero — only paid consignments count. Gate: ≥3 paying
-customers / ≥500 consignments by Day 90, else park the division.
+- **Android / Chrome / Edge:** tap **Install app** in LRLink, or browser
+  menu → *Install app / Add to Home screen*.
+- **iPhone / iPad (Safari):** **Share → Add to Home Screen → Add.**
+- **Desktop:** install icon in the address bar.
+
+Installed LRLink runs full-screen, loads offline (service-worker app
+shell), and **queues any updates entered offline on-device** — they sync
+automatically on reconnect and are listed in Settings until synced.
+Consignment data is never cached by the service worker and a write is
+never silently dropped or faked.
+
+## What's inside (v2)
+
+- **Dashboard** — KPI cards (in transit, awaiting POD, due soon,
+  overdue, outstanding, collected), status pipeline, alerts, recent.
+- **Consignments** — search, status/payment filters, sorting, CSV
+  export, detail view, milestone/POD/paid actions, message templates.
+- **Create** — full consignment form (currency, priority, packages,
+  weight, expected delivery, transport-document expiry) → driver link.
+- **Tracking** — live milestone pipeline from driver links.
+- **Proof of delivery** — everything awaiting POD; recording POD starts
+  the payment clock.
+- **Payments / Receivables** — open receivables + aging (1–7d, 8–30d,
+  30d+), print statement, share summary.
+- **Customers** — invoiced / outstanding / overdue / paid per customer.
+- **Reports / Analytics** — collection rate, avg days POD→payment and
+  to POD, pipeline, top routes/customers, monthly volume.
+- **Settings / Help** — install instructions (incl. iOS), preferences,
+  offline-queue inspector, how-it-works.
+- Sample data (6 international consignments), empty/error states,
+  mobile bottom navigation, dark-mode aware, print styles.
 
 ## Run
 
 ```bash
-cd ~/workspace/empire/logistics/lrlink
-npm test          # 6 tests, node:test, zero deps
-npm start         # http://127.0.0.1:8787  (binds localhost by default)
+npm test    # node:test, zero deps
+npm start   # http://127.0.0.1:8787
 ```
 
 Optional: `LRLINK_TOKEN=<secret> npm start` requires header
 `x-lrlink-token` on operator APIs. `PORT=`, `HOST=`, `LRLINK_DATA=`
 override port/bind/data file. Data persists to `data/consignments.json`
-(git-ignored; delete to reset). Click **Seed demo data** for a demo LR +
-an overdue POD example.
-
-## Concierge pilot instructions (operator = Ace)
-
-1. **Recruit:** interview 15 dispatchers/transporters first
-   (VALIDATION-REPORT §8D). Pilot only firms that commit real consignments.
-2. **Onboard in person (Tamil):** sit at the dispatch desk. For each
-   consignment, create it in the dashboard (LR, invoice, shipper, buyer +
-   WhatsApp, transporter, driver + WhatsApp, vehicle, route, amount,
-   payment terms in days from POD, e-way number + expiry or distance).
-3. **Driver:** send the generated `/d/<token>` link on WhatsApp using the
-   Tamil driver template (dashboard → *WhatsApp msgs*). Driver taps
-   milestones; no app, no GPS. Link is trip-limited (14 days) and shows
-   only that trip — no amounts, no other customers.
-4. **Buyer:** send dispatched / POD-request templates manually from the
-   business number, only to parties to the consignment who expect updates.
-   LRLink never auto-sends WhatsApp messages in this pilot.
-5. **POD:** photo arrives on WhatsApp (concierge reality). Record receiver
-   name + photo reference in the dashboard (or driver submits via link).
-   This starts the payment due-date clock automatically.
-6. **Chase payment:** daily, check dashboard overdue/due-soon + aging;
-   send the Tamil/English payment-reminder template with POD date + due
-   date. Mark paid with the UTR/reference when money lands.
-7. **E-way:** check alerts daily; warn driver/transporter at ≤24h/≤6h.
-   Expiry estimated from distance uses 1 day/200 km — **always verify on
-   the official e-way bill portal**; LRLink is an alert, not compliance.
-8. **Measure weekly:** calls/consignment before vs after, POD turnaround,
-   driver link tap rate, days POD→payment, paid consignments. Review with
-   the customer; charge from pilot #2 onward — free pilots lie.
-9. **Privacy:** named customers only, driver/buyer opt-in, trip-limited
-   link, no location tracking, delete `data/consignments.json` rows on
-   request. Do not expose the dashboard publicly without `LRLINK_TOKEN`
-   + HTTPS reverse proxy.
+(git-ignored; delete to reset). On Vercel data defaults to `/tmp`
+(ephemeral per instance — demo/pilot only).
 
 ## API
 
 | Route | Purpose |
 |---|---|
-| `GET /` | Operator dashboard UI |
-| `GET /d/:token` | Driver no-app milestone + POD page (Tamil/English) |
-| `POST /api/consignments` | Create consignment/LR → returns `driverLink` |
-| `GET /api/consignments` | List + summary (awaiting POD, overdue, aging, e-way alerts) |
+| `GET /` | PWA app shell |
+| `GET /manifest.webmanifest` · `/sw.js` · `/offline.html` · `/icons/*` | PWA assets |
+| `GET /d/:token` | Driver no-app milestone + POD page |
+| `GET /api/health` | `{ ok, service, version, pwa }` |
+| `POST /api/consignments` | Create → returns `driverLink` |
+| `GET /api/consignments?q=&status=&payment=&sort=` | List + summary, searchable |
 | `GET /api/consignments/:id` | One consignment + driver link |
-| `POST /api/consignments/:id/milestone` | `{status}` dispatched/in_transit/out_for_delivery/delivered |
-| `POST /api/consignments/:id/pod` | `{receiverName, receivedAt?, photoRef?, condition?, remarks?}` → sets payment due date |
+| `POST /api/consignments/:id/milestone` | `{status}` forward-only |
+| `POST /api/consignments/:id/pod` | `{receiverName, …}` → sets payment due date |
 | `POST /api/consignments/:id/paid` | `{paidAmount?, reference?, paidAt?}` |
-| `GET /api/consignments/:id/messages` | All WhatsApp templates (ta/en) + wa.me links |
-| `GET /api/alerts` | E-way alerts + due-soon/overdue payments |
-| `GET /api/driver/:token` · `POST .../milestone` · `POST .../pod` | Driver-link API |
-| `POST /api/demo/seed` | Demo data |
-
-Example:
+| `GET /api/consignments/:id/messages` | Message templates + wa.me links |
+| `GET /api/analytics` · `/api/customers` | Reports data |
+| `GET /api/export.csv` | CSV export (same filters as list) |
+| `GET /api/alerts` | Document-expiry + due-soon/overdue payments |
+| `GET/POST /api/driver/:token[/milestone\|/pod]` | Driver-link API |
+| `POST /api/demo/seed` | 6 sample consignments |
 
 ```bash
 curl -s localhost:8787/api/consignments -H 'content-type: application/json' -d '{
-  "lrNumber":"LR-1001","invoiceNumber":"INV-42","shipper":"Ambur Leather Co",
-  "buyer":"Chennai Buyer","buyerPhone":"9876543210","driverName":"Murugan",
-  "driverPhone":"9876543211","vehicleNumber":"TN23 AB 1234","origin":"Ambur",
-  "destination":"Chennai","goods":"Shoe uppers","amount":185000,
-  "paymentTermsDays":15,"ewayBill":{"number":"EWB123","distanceKm":180}}'
+  "lrNumber":"LR-1001","invoiceNumber":"INV-42","shipper":"Northgate Manufacturing",
+  "buyer":"Harbor Retail Group","buyerPhone":"+14155550142","driverName":"Alex Morgan",
+  "driverPhone":"+14155550143","vehicleNumber":"TRK-4821","origin":"Rotterdam",
+  "destination":"Hamburg","goods":"Machine parts","amount":18400,"currency":"EUR",
+  "paymentTermsDays":15,"ewayBill":{"number":"DOC-8841","distanceKm":460}}'
 ```
+
+## Operating rules
+
+- Messages are copy/send-manually from your own number, only to
+  opted-in parties to the consignment. LRLink never auto-sends.
+- Driver links are unguessable, trip-limited (14 days), and show only
+  that trip — no amounts, no other customers.
+- Transport-document expiry is an alert (warning ≤24h, critical ≤6h),
+  estimated at 1 day/200 km when only distance is given — always verify
+  on the official portal for your jurisdiction.
+- Do not expose the operator dashboard publicly without `LRLINK_TOKEN`
+  + HTTPS.
 
 ## Files
 
 ```
-src/core.mjs       Store, milestones, POD→payment, e-way alerts (pure logic)
-src/templates.mjs  WhatsApp templates Tamil/English + wa.me links
-src/server.mjs     Zero-dep HTTP server + API (localhost default)
-public/index.html  Dashboard UI
-public/driver.html Driver no-app page
-test/core.test.mjs 6 tests: LR, driver link, POD→payment, e-way, templates, HTTP e2e
-data/              consignments.json (runtime, git-ignored)
+src/core.mjs        Store, milestones, POD→payment, alerts, analytics, CSV
+src/templates.mjs   Message templates + wa.me links
+src/server.mjs      Zero-dep HTTP server, API + static PWA assets
+public/index.html   App shell (9 views)      public/app.js    SPA + offline queue
+public/styles.css   Responsive UI            public/driver.html Driver page
+public/manifest.webmanifest · sw.js · offline.html · icons/   PWA
+test/               core + PWA/API tests
 ```
 
-## Deliberately NOT built (concierge scope)
+## Deliberately not built
 
-Live GPS, freight matching, payments/credit, OCR/AI POD reading (that's
-the ₹9 competitor's game), ULIP integration, auto-WhatsApp sending,
-multi-user auth. Build only what ≥3 paying firms prove they need.
-
-## Vercel
-Import this repo, no build command; `src/server.mjs` default-exports the server, `vercel.json` is `{}`. On Vercel data defaults to `/tmp/lrlink-consignments.json` (ephemeral per instance — demo/pilot only, resets on redeploy). Set `LRLINK_TOKEN` env to protect operator API in production.
+Live GPS, route optimisation, freight matching, payments/credit, OCR,
+auto-messaging, multi-user auth. Those are the big TMS platforms' game;
+LRLink wins on POD-to-payment for operators they don't serve.

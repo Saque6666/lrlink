@@ -4,7 +4,7 @@ import { Store, paymentState, ewayAlert, ewayExpiryFromDistance, publicView, dri
 import { templates, waLink } from '../src/templates.mjs';
 import { createApp } from '../src/server.mjs';
 
-const base = { lrNumber: 'LR-1', shipper: 'S', buyer: 'B', origin: 'Ambur', destination: 'Chennai', amount: 100000, paymentTermsDays: 15 };
+const base = { lrNumber: 'LR-1', shipper: 'S', buyer: 'B', origin: 'Rotterdam', destination: 'Hamburg', amount: 100000, paymentTermsDays: 15 };
 
 test('create consignment/LR + validation + duplicate open LR rejected', () => {
   const s = new Store(); const c = s.create(base);
@@ -53,15 +53,15 @@ test('e-way expiry: estimate, warning/critical/expired, silent after delivery', 
   assert.equal(ewayAlert(c, new Date('2026-12-26T00:00:00Z')), null);
 });
 
-test('WhatsApp templates Tamil+English, no GPS promise, wa.me encoding', () => {
-  const s = new Store(); const c = s.create({ ...base, driverName: 'Murugan', vehicleNumber: 'TN23 AB 1234' });
+test('message templates: international, no GPS promise, wa.me encoding', () => {
+  const s = new Store(); const c = s.create({ ...base, driverName: 'Alex', vehicleNumber: 'TRK-1', currency: 'EUR' });
   const d = templates.driverLink(c, 'https://example.test/d/x');
-  assert.match(d.ta, /வணக்கம்/); assert.match(d.ta, /LR-1/); assert.match(d.en, /no live GPS/i);
-  s.recordPod(c.id, { receiverName: 'Kumar', receivedAt: '2026-12-01T10:00:00Z' });
+  assert.match(d.en, /Hello Alex/); assert.match(d.en, /LR-1/); assert.match(d.en, /no live GPS/i);
+  s.recordPod(c.id, { receiverName: 'Jordan', receivedAt: '2026-12-01T10:00:00Z' });
   const r = templates.paymentReminder(c, 4);
-  assert.match(r.ta, /நினைவூட்டல்/); assert.match(r.en, /overdue/); assert.match(r.en, /₹1,00,000/);
-  assert.match(templates.ewayExpiry({ ...c, ewayBill: { number: 'E1', expiresAt: '2026-12-25T00:00:00Z' } }, 5).ta, /இ-வே பில்/);
-  assert.equal(waLink('98765 43210', 'a b'), 'https://wa.me/919876543210?text=a%20b');
+  assert.match(r.en, /overdue/); assert.match(r.en, /€100,000/);
+  assert.match(templates.ewayExpiry({ ...c, ewayBill: { number: 'E1', expiresAt: '2026-12-25T00:00:00Z' } }, 5).en, /Transport document/);
+  assert.equal(waLink('+1 415 555 0142', 'a b'), 'https://wa.me/14155550142?text=a%20b');
 });
 
 test('HTTP API end-to-end: create → driver milestone → POD → alerts/messages → paid', async () => {
@@ -69,7 +69,7 @@ test('HTTP API end-to-end: create → driver milestone → POD → alerts/messag
   const baseUrl = `http://127.0.0.1:${srv.address().port}`;
   try {
     const post = async (p, b) => { const r = await fetch(baseUrl + p, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }); return [r.status, await r.json()]; };
-    const [code, c] = await post('/api/consignments', { ...base, lrNumber: 'LR-API-1', driverPhone: '9876543210', ewayBill: { number: 'EWB9', expiresAt: new Date(Date.now() + 5 * 3600000).toISOString() } });
+    const [code, c] = await post('/api/consignments', { ...base, lrNumber: 'LR-API-1', driverPhone: '+14155550142', ewayBill: { number: 'EWB9', expiresAt: new Date(Date.now() + 5 * 3600000).toISOString() } });
     assert.equal(code, 201); assert.match(c.driverLink, /\/d\//);
     const token = c.driverLink.split('/d/')[1];
     assert.equal((await post(`/api/driver/${token}/milestone`, { status: 'dispatched' }))[1].status, 'dispatched');
@@ -78,9 +78,9 @@ test('HTTP API end-to-end: create → driver milestone → POD → alerts/messag
     const [, pod] = await post(`/api/driver/${token}/pod`, { receiverName: 'Receiver' });
     assert.equal(pod.podRecorded, true);
     const msgs = await (await fetch(`${baseUrl}/api/consignments/${c.id}/messages`)).json();
-    assert.match(msgs.messages.podReceivedPaymentDue.ta, /POD/); assert.match(msgs.waLinks.driver, /wa\.me/);
+    assert.match(msgs.messages.podReceivedPaymentDue.en, /Proof of delivery/); assert.match(msgs.waLinks.driver, /wa\.me/);
     assert.equal((await post(`/api/consignments/${c.id}/paid`, { reference: 'UTR1' }))[1].paymentState.state, 'paid');
-    assert.match(await (await fetch(baseUrl + '/')).text(), /POD-to-payment/);
-    assert.match(await (await fetch(`${baseUrl}/d/${token}`)).text(), /டிரைவர்|Driver/);
+    assert.match(await (await fetch(baseUrl + '/')).text(), /Proof of delivery/);
+    assert.match(await (await fetch(`${baseUrl}/d/${token}`)).text(), /Driver update|driver update/);
   } finally { srv.close(); }
 });
