@@ -5,7 +5,7 @@
 // (Overview / Operations / Finance / System, after Locus/FarEye/LogiNext/
 // Fleetx/project44 control-tower patterns), top bar, breadcrumbs,
 // mobile bottom nav, banners, dialog and toast.
-export const VERSION = '3.0.0';
+export const VERSION = '3.1.0';
 
 export const MODULES = [
   { group: 'Overview', items: [
@@ -50,7 +50,7 @@ function head({ title, description }) {
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${esc(title)} · LRLink</title>
 <meta name="description" content="${esc(description)}">
-<meta name="theme-color" content="#0a5ac8">
+<meta name="theme-color" content="#0b1f3a">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icons/favicon-32.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">

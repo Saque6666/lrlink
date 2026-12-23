@@ -1,4 +1,4 @@
-# LRLink v3 — Consignment, Proof of Delivery & Payment (Multi-Page PWA)
+# LRLink v3.1 — Consignment, Proof of Delivery & Payment (Multi-Page PWA)
 
 **Live:** https://lrlink.vercel.app · Zero-dependency Node, no build step.
 
@@ -10,6 +10,14 @@ the dashboard shows due-soon / overdue / receivables aging so you chase
 money, not phone calls. Multi-currency, generic global routes.
 
 Driver link = **milestones only. Never live GPS.**
+
+## v3.1: "Night Freight" redesign
+
+Same multi-page routes/modules, new visual identity at ExportDoc-grade
+polish but distinctly logistics: midnight-navy control-tower sidebar and
+hero, hi-vis amber/orange route accents and dashed route lines, soft
+shadow cards, accent-bar KPI tiles, navy mobile bottom nav, matching
+PWA icons/theme. No green, no single-page views.
 
 ## v3: a complete multi-page application
 

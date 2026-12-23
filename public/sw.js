@@ -1,10 +1,10 @@
-// LRLink v3 service worker — offline multi-page app shell.
+// LRLink v3.1 service worker — offline multi-page app shell.
 // Rules: cache ONLY page shells + static assets. Never cache API
 // responses (consignment data must never be served stale or lost
 // silently). Mutations made offline are queued by the page in
 // localStorage and replayed explicitly — the SW never drops or
 // invents a write.
-const CACHE = 'lrlink-shell-v3.0.0';
+const CACHE = 'lrlink-shell-v3.1.0';
 // Every module route is precached so each page opens offline.
 // '/consignments/_detail' is the generic detail shell: served for any
 // /consignments/:id navigation while offline (the page script reads

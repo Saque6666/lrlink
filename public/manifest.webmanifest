@@ -1,5 +1,5 @@
 {
-  "background_color": "#0b1220",
+  "background_color": "#0b1f3a",
   "categories": [
     "business",
     "productivity",
@@ -80,5 +80,5 @@
     }
   ],
   "start_url": "/dashboard",
-  "theme_color": "#0a5ac8"
+  "theme_color": "#0b1f3a"
 }
