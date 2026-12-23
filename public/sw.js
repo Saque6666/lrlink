@@ -1,12 +1,26 @@
-// LRLink service worker — offline app shell.
-// Rules: cache ONLY static shell assets. Never cache API responses
-// (consignment data must never be served stale or lost silently).
-// Mutations made offline are queued by the page in localStorage and
-// replayed explicitly — the SW never drops or invents a write.
-const CACHE = 'lrlink-shell-v2.0.0';
-const SHELL = ['/', '/index.html', '/app.js', '/styles.css', '/manifest.webmanifest',
-  '/offline.html', '/icons/icon-192.png', '/icons/icon-512.png',
-  '/icons/maskable-512.png', '/icons/apple-touch-icon.png', '/icons/favicon-32.png'];
+// LRLink v3 service worker — offline multi-page app shell.
+// Rules: cache ONLY page shells + static assets. Never cache API
+// responses (consignment data must never be served stale or lost
+// silently). Mutations made offline are queued by the page in
+// localStorage and replayed explicitly — the SW never drops or
+// invents a write.
+const CACHE = 'lrlink-shell-v3.0.0';
+// Every module route is precached so each page opens offline.
+// '/consignments/_detail' is the generic detail shell: served for any
+// /consignments/:id navigation while offline (the page script reads
+// the real id from the URL). '/driver/_trip' likewise shells /driver/:token.
+const SHELL = [
+  '/', '/dashboard', '/consignments', '/consignments/new', '/consignments/_detail',
+  '/tracking', '/pod', '/payments', '/customers', '/reports', '/driver', '/driver/_trip',
+  '/settings', '/help', '/offline',
+  '/styles.css', '/manifest.webmanifest',
+  '/js/shared.js', '/js/landing.js', '/js/dashboard.js', '/js/consignments.js',
+  '/js/consignment-new.js', '/js/consignment-detail.js', '/js/tracking.js',
+  '/js/pod.js', '/js/payments.js', '/js/customers.js', '/js/reports.js',
+  '/js/driver.js', '/js/driver-trip.js', '/js/settings.js', '/js/help.js',
+  '/icons/icon-192.png', '/icons/icon-512.png', '/icons/maskable-512.png',
+  '/icons/apple-touch-icon.png', '/icons/favicon-32.png',
+];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -39,14 +53,26 @@ self.addEventListener('fetch', (e) => {
     return;
   }
   if (e.request.method !== 'GET') return;
-  // Navigations: network-first, then cached shell, then offline page.
+  // Navigations: network-first (fresh page + data), cache each route
+  // under its own path; offline, serve that route's shell, the generic
+  // detail/driver shell for dynamic routes, else the offline page.
   if (e.request.mode === 'navigate') {
     e.respondWith(fetch(e.request)
-      .then((r) => { const copy = r.clone(); caches.open(CACHE).then((c) => c.put('/', copy)); return r; })
-      .catch(async () => (await caches.match('/')) || caches.match('/offline.html')));
+      .then((r) => {
+        if (r.ok) { const copy = r.clone();
+          caches.open(CACHE).then((c) => c.put(url.pathname, copy)); }
+        return r;
+      })
+      .catch(async () => {
+        const cache = await caches.open(CACHE);
+        return (await cache.match(url.pathname)) ||
+          (/^\/consignments\/[^/]+$/.test(url.pathname) && await cache.match('/consignments/_detail')) ||
+          (/^\/(driver|d)\/[^/]+$/.test(url.pathname) && await cache.match('/driver/_trip')) ||
+          cache.match('/offline');
+      }));
     return;
   }
-  // Static shell: stale-while-revalidate.
+  // Static shell assets: stale-while-revalidate.
   e.respondWith(caches.match(e.request).then((hit) => {
     const net = fetch(e.request).then((r) => {
       if (r.ok) { const copy = r.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); }

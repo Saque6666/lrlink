@@ -1,0 +1,20 @@
+<div class="print-head" id="statementHead"></div>
+<h2>Payments / Receivables</h2>
+<p class="mut">Everything delivered but not yet paid, with aging so overdue money gets chased first.
+Print this page as a customer statement, or export the register to CSV.</p>
+<div class="toolbar">
+  <select id="fPayment" aria-label="Payment filter">
+    <option value="">All open receivables</option>
+    <option value="overdue">Overdue only</option>
+    <option value="due_soon">Due soon</option>
+    <option value="due">Due</option>
+    <option value="paid">Paid history</option>
+  </select>
+  <button class="btn ghost" type="button" id="exportBtn">Export CSV</button>
+  <button class="btn ghost" type="button" id="shareBtn">Share summary</button>
+  <button class="btn ghost" type="button" onclick="window.print()">Print statement</button>
+  <button class="btn ghost" type="button" id="refreshBtn">Refresh</button>
+</div>
+<div class="kpis" id="payKpis"></div>
+<div id="aging"></div>
+<h3 id="recvTitle">Open receivables</h3><div id="paymentsList"></div>

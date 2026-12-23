@@ -1,0 +1,17 @@
+<h2>Dashboard</h2>
+<p class="mut">The payment clock starts at proof of delivery — chase money, not phone calls.
+Driver links show milestones only, never live GPS.</p>
+<div class="toolbar">
+  <a class="btn" href="/consignments/new">Create consignment</a>
+  <button class="btn ghost" type="button" id="seedBtn">Load sample data</button>
+  <button class="btn ghost" type="button" id="refreshBtn">Refresh</button>
+  <button class="btn ghost" type="button" id="exportBtn">Export CSV</button>
+  <button class="btn ghost" type="button" id="shareBtn">Share summary</button>
+  <button class="btn ghost" type="button" onclick="window.print()">Print</button>
+</div>
+<div class="kpis" id="kpis"></div>
+<h3>Status pipeline</h3><div class="pipe" id="pipeline"></div>
+<h3>Alerts</h3><div id="alerts"></div>
+<h3>Recent consignments</h3><div id="recent"></div>
+<p><a href="/consignments">View all consignments →</a> · <a href="/payments">Payments due →</a> ·
+<a href="/reports">Reports →</a></p>

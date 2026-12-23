@@ -1,4 +1,4 @@
-# LRLink v2 — Consignment, Proof of Delivery & Payment (Installable PWA)
+# LRLink v3 — Consignment, Proof of Delivery & Payment (Multi-Page PWA)
 
 **Live:** https://lrlink.vercel.app · Zero-dependency Node, no build step.
 
@@ -7,82 +7,109 @@ create a consignment, send the driver a no-app milestone link, capture
 proof of delivery (POD), and get paid on time. **The wedge is
 POD-to-payment** — the payment clock starts when POD is recorded, and
 the dashboard shows due-soon / overdue / receivables aging so you chase
-money, not phone calls. Tracking links alone are a commodity (large
-TMS/visibility platforms — Locus, FarEye, LogiNext, Fleetx, project44 —
-bundle tracking, driver apps, POD and analytics); LRLink stays focused
-on the shipper-side cash outcome, usable in minutes with no onboarding.
+money, not phone calls. Multi-currency, generic global routes.
 
 Driver link = **milestones only. Never live GPS.**
+
+## v3: a complete multi-page application
+
+v2 was one page with JS-switched views. v3 is a real multi-page app:
+every module is its own clean-URL route, its own view file
+(`public/pages/*.html`) and its own script (`public/js/*.js`), composed
+server-side into a shared layout (`src/layout.mjs`) — grouped left
+sidebar on desktop, top bar with breadcrumbs + global search, mobile
+bottom navigation, active states everywhere.
+
+Navigation follows the module pattern of the large logistics platforms
+(Locus, FarEye, LogiNext, Fleetx, project44): a control-tower
+dashboard, shipment register + shipment detail, tracking/visibility,
+electronic proof of delivery, driver tooling, settlement/receivables,
+customers, analytics/reports, settings and help as separate modules —
+grouped here as **Overview / Operations / Finance / System**. Those
+platforms bundle dispatch, route optimisation, GPS/telematics, carrier
+networks and predictive ETAs; LRLink deliberately stays focused on the
+shipper-side cash outcome they don't serve: POD-to-payment, usable in
+minutes with no onboarding.
+
+### Route / module map
+
+| Route | Module | View · Script |
+|---|---|---|
+| `/` | Landing — product overview, module directory, live stats | `landing.html` · `landing.js` |
+| `/dashboard` | Dashboard — KPIs, pipeline, alerts, recent | `dashboard.html` · `dashboard.js` |
+| `/consignments` | Consignments — search/filter/sort (URL state), CSV | `consignments.html` · `consignments.js` |
+| `/consignments/new` | New consignment — booking form → driver link | `consignment-new.html` · `consignment-new.js` |
+| `/consignments/:id` | Consignment detail — stepper, timeline, POD/payment/document, driver link | `consignment-detail.html` · `consignment-detail.js` |
+| `/tracking` | Tracking — milestone pipeline + lookup | `tracking.html` · `tracking.js` |
+| `/pod` | Proof of delivery — awaiting-POD queue, recent POD | `pod.html` · `pod.js` |
+| `/payments` | Payments / Receivables — aging, chase list, print statement, paid history | `payments.html` · `payments.js` |
+| `/customers` | Customers — invoiced/outstanding/overdue/paid per customer | `customers.html` · `customers.js` |
+| `/reports` | Reports / Analytics — collection rate, POD→payment days, routes, months | `reports.html` · `reports.js` |
+| `/driver` | Driver links — how they work, open a link | `driver.html` · `driver.js` |
+| `/driver/:token` | Driver trip page — milestones + POD (legacy `/d/:token` still works) | `driver-trip.html` · `driver-trip.js` |
+| `/settings` | Settings — install, preferences, offline queue, storage | `settings.html` · `settings.js` |
+| `/help` | Help — workflow, module guide, offline, limits | `help.html` · `help.js` |
+| `/offline` | Offline fallback page | `offline.html` |
+
+Legacy v2 links keep working: `/#payments` (and every other `#view`)
+redirects to its module route, `/index.html` → `/`, `/offline.html` →
+`/offline`, `/d/:token` driver links still open, and the offline-queue
+localStorage keys are unchanged so queued writes survive the upgrade.
 
 ## Install as an app (PWA)
 
 Open the live URL, then:
 
 - **Android / Chrome / Edge:** tap **Install app** in LRLink, or browser
-  menu → *Install app / Add to Home screen*.
+  menu → *Install app / Add to Home screen*. The installed app starts
+  on `/dashboard`, with shortcuts to New consignment, Tracking,
+  Payments and Reports.
 - **iPhone / iPad (Safari):** **Share → Add to Home Screen → Add.**
 - **Desktop:** install icon in the address bar.
 
-Installed LRLink runs full-screen, loads offline (service-worker app
-shell), and **queues any updates entered offline on-device** — they sync
-automatically on reconnect and are listed in Settings until synced.
-Consignment data is never cached by the service worker and a write is
-never silently dropped or faked.
-
-## What's inside (v2)
-
-- **Dashboard** — KPI cards (in transit, awaiting POD, due soon,
-  overdue, outstanding, collected), status pipeline, alerts, recent.
-- **Consignments** — search, status/payment filters, sorting, CSV
-  export, detail view, milestone/POD/paid actions, message templates.
-- **Create** — full consignment form (currency, priority, packages,
-  weight, expected delivery, transport-document expiry) → driver link.
-- **Tracking** — live milestone pipeline from driver links.
-- **Proof of delivery** — everything awaiting POD; recording POD starts
-  the payment clock.
-- **Payments / Receivables** — open receivables + aging (1–7d, 8–30d,
-  30d+), print statement, share summary.
-- **Customers** — invoiced / outstanding / overdue / paid per customer.
-- **Reports / Analytics** — collection rate, avg days POD→payment and
-  to POD, pipeline, top routes/customers, monthly volume.
-- **Settings / Help** — install instructions (incl. iOS), preferences,
-  offline-queue inspector, how-it-works.
-- Sample data (6 international consignments), empty/error states,
-  mobile bottom navigation, dark-mode aware, print styles.
+Installed LRLink runs full-screen. **Every module page is precached**
+by the service worker, so each page opens offline; dynamic routes fall
+back to generic detail/driver shells. Consignment *data* is never
+cached — API calls are network-only (explicit offline 503), and any
+update entered offline is **queued on-device and synced automatically**
+on reconnect, listed in Settings until synced. A write is never
+silently dropped or faked.
 
 ## Run
 
 ```bash
-npm test    # node:test, zero deps
+npm test    # node:test, zero deps — core, API, every page route, PWA
 npm start   # http://127.0.0.1:8787
 ```
 
-Optional: `LRLINK_TOKEN=<secret> npm start` requires header
-`x-lrlink-token` on operator APIs. `PORT=`, `HOST=`, `LRLINK_DATA=`
-override port/bind/data file. Data persists to `data/consignments.json`
-(git-ignored; delete to reset). On Vercel data defaults to `/tmp`
-(ephemeral per instance — demo/pilot only).
+Optional: `LRLINK_TOKEN=…` requires header `x-lrlink-token` on
+operator APIs. `PORT=`, `HOST=`, `LRLINK_DATA=` override
+port/bind/data file. Data persists to `data/consignments.json`
+(git-ignored; delete to reset).
 
-## API
+> **Storage caveat:** on Vercel data defaults to `/tmp`
+> (**ephemeral per instance — demo/pilot only**; it can reset when the
+> instance recycles). Export CSV for records you must keep, and point
+> `LRLINK_DATA` at durable storage (or a database) before live use.
+> This caveat is also stated in Settings → Data & storage.
+
+## API (unchanged from v2, plus health route map)
 
 | Route | Purpose |
 |---|---|
-| `GET /` | PWA app shell |
-| `GET /manifest.webmanifest` · `/sw.js` · `/offline.html` · `/icons/*` | PWA assets |
-| `GET /d/:token` | Driver no-app milestone + POD page |
-| `GET /api/health` | `{ ok, service, version, pwa }` |
-| `POST /api/consignments` | Create → returns `driverLink` |
+| `GET /api/health` | `{ ok, service, version, pwa, architecture, routes }` |
+| `POST /api/consignments` | Create → returns `driverLink` (`/driver/:token`) |
 | `GET /api/consignments?q=&status=&payment=&sort=` | List + summary, searchable |
 | `GET /api/consignments/:id` | One consignment + driver link |
 | `POST /api/consignments/:id/milestone` | `{status}` forward-only |
 | `POST /api/consignments/:id/pod` | `{receiverName, …}` → sets payment due date |
 | `POST /api/consignments/:id/paid` | `{paidAmount?, reference?, paidAt?}` |
 | `GET /api/consignments/:id/messages` | Message templates + wa.me links |
-| `GET /api/analytics` · `/api/customers` | Reports data |
+| `GET /api/analytics` · `/api/customers` | Reports / customers data |
 | `GET /api/export.csv` | CSV export (same filters as list) |
 | `GET /api/alerts` | Document-expiry + due-soon/overdue payments |
 | `GET/POST /api/driver/:token[/milestone\|/pod]` | Driver-link API |
-| `POST /api/demo/seed` | 6 sample consignments |
+| `POST /api/demo/seed` | 6 sample consignments (global routes) |
 
 ```bash
 curl -s localhost:8787/api/consignments -H 'content-type: application/json' -d '{
@@ -110,11 +137,15 @@ curl -s localhost:8787/api/consignments -H 'content-type: application/json' -d '
 ```
 src/core.mjs        Store, milestones, POD→payment, alerts, analytics, CSV
 src/templates.mjs   Message templates + wa.me links
-src/server.mjs      Zero-dep HTTP server, API + static PWA assets
-public/index.html   App shell (9 views)      public/app.js    SPA + offline queue
-public/styles.css   Responsive UI            public/driver.html Driver page
-public/manifest.webmanifest · sw.js · offline.html · icons/   PWA
-test/               core + PWA/API tests
+src/layout.mjs      Shared app shell: grouped sidebar, top bar, breadcrumbs, bottom nav
+src/server.mjs      Zero-dep HTTP server: page routes + API + static assets
+public/pages/*.html One view file per module (landing … offline, not-found)
+public/js/shared.js Shared client: API, offline queue, dialogs, table, PWA install
+public/js/*.js      One script per module (dashboard.js, payments.js, …)
+public/styles.css   Shared responsive UI (sidebar / bottom nav / print)
+public/manifest.webmanifest · sw.js · icons/   PWA (precaches all routes)
+public/app.js       Legacy v2 shim: /#view → module route
+test/               Core + API + route/PWA tests
 ```
 
 ## Deliberately not built

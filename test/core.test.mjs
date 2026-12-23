@@ -70,8 +70,8 @@ test('HTTP API end-to-end: create → driver milestone → POD → alerts/messag
   try {
     const post = async (p, b) => { const r = await fetch(baseUrl + p, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }); return [r.status, await r.json()]; };
     const [code, c] = await post('/api/consignments', { ...base, lrNumber: 'LR-API-1', driverPhone: '+14155550142', ewayBill: { number: 'EWB9', expiresAt: new Date(Date.now() + 5 * 3600000).toISOString() } });
-    assert.equal(code, 201); assert.match(c.driverLink, /\/d\//);
-    const token = c.driverLink.split('/d/')[1];
+    assert.equal(code, 201); assert.match(c.driverLink, /\/driver\//);
+    const token = c.driverLink.split('/driver/')[1];
     assert.equal((await post(`/api/driver/${token}/milestone`, { status: 'dispatched' }))[1].status, 'dispatched');
     const alerts = await (await fetch(baseUrl + '/api/alerts')).json();
     assert.equal(alerts.eway[0].level, 'critical');
@@ -81,6 +81,8 @@ test('HTTP API end-to-end: create → driver milestone → POD → alerts/messag
     assert.match(msgs.messages.podReceivedPaymentDue.en, /Proof of delivery/); assert.match(msgs.waLinks.driver, /wa\.me/);
     assert.equal((await post(`/api/consignments/${c.id}/paid`, { reference: 'UTR1' }))[1].paymentState.state, 'paid');
     assert.match(await (await fetch(baseUrl + '/')).text(), /Proof of delivery/);
-    assert.match(await (await fetch(`${baseUrl}/d/${token}`)).text(), /Driver update|driver update/);
+    assert.match(await (await fetch(`${baseUrl}/driver/${token}`)).text(), /Driver update|driver update/);
+    // legacy v2 driver links keep working
+    assert.equal((await fetch(`${baseUrl}/d/${token}`)).status, 200);
   } finally { srv.close(); }
 });

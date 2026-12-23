@@ -1,0 +1,40 @@
+<h2>Help</h2>
+<div class="card"><h3>How LRLink works</h3>
+  <ol class="steps">
+    <li>Create a consignment in <a href="/consignments/new">New consignment</a> and send the driver link on any messaging app.</li>
+    <li>The driver taps milestones and submits proof of delivery — no app, no GPS.</li>
+    <li>POD starts the payment clock. The <a href="/dashboard">Dashboard</a> shows due-soon, overdue and aging.</li>
+    <li>Send payment reminders from the message templates on any consignment, then mark paid with the bank reference in <a href="/payments">Payments</a>.</li>
+    <li>Transport-document expiry alerts warn at 24h / 6h — always verify on the official portal for your jurisdiction.</li>
+  </ol>
+</div>
+<div class="card"><h3>Module guide</h3>
+  <table><thead><tr><th>Module</th><th>What it is for</th></tr></thead><tbody>
+    <tr><td><a href="/dashboard">Dashboard</a></td><td>Control tower: KPIs, pipeline, alerts, recent loads.</td></tr>
+    <tr><td><a href="/consignments">Consignments</a></td><td>The register: search / filter / sort / CSV export.</td></tr>
+    <tr><td><a href="/consignments/new">New consignment</a></td><td>Booking form + driver link.</td></tr>
+    <tr><td><a href="/tracking">Tracking</a></td><td>Milestone pipeline and lookup by LR / customer / route.</td></tr>
+    <tr><td><a href="/pod">Proof of delivery</a></td><td>Awaiting-POD queue; recording POD starts the payment clock.</td></tr>
+    <tr><td><a href="/payments">Payments / Receivables</a></td><td>Aging, overdue chase list, printable statements, paid history.</td></tr>
+    <tr><td><a href="/customers">Customers</a></td><td>Per-customer invoiced / outstanding / overdue / paid.</td></tr>
+    <tr><td><a href="/reports">Reports / Analytics</a></td><td>Collection rate, POD→payment days, routes, monthly volume.</td></tr>
+    <tr><td><a href="/driver">Driver links</a></td><td>How no-app driver links work; open one you were sent.</td></tr>
+    <tr><td><a href="/settings">Settings</a></td><td>Install, preferences, offline queue, storage caveats.</td></tr>
+  </tbody></table>
+</div>
+<div class="card"><h3>Offline behaviour</h3>
+  <p>Every module page is precached by the service worker, so the app opens offline.
+  Consignment <i>data</i> is never cached: API calls go to the network only, and if you are offline
+  a write is saved to the on-device queue (see <a href="/settings">Settings → Offline queue</a>)
+  and synced automatically on reconnect. Nothing is silently dropped or pretended saved.</p>
+</div>
+<div class="card"><h3>Honest limits</h3>
+  <ul>
+    <li>Driver links show <b>milestones only — never live GPS</b>, and expire after 14 days.</li>
+    <li>Messages are copy/send-manually to opted-in parties only; LRLink never auto-sends.</li>
+    <li>POD photos are recorded by reference (filename / message reference); no binary is stored.</li>
+    <li>Demo storage is ephemeral (<code>/tmp</code>) — see <a href="/settings">Settings → Data &amp; storage</a>.</li>
+    <li>No route optimisation, freight matching, payments/credit or multi-user auth — the big TMS
+    platforms (Locus, FarEye, LogiNext, Fleetx, project44) own that ground; LRLink wins on POD-to-payment.</li>
+  </ul>
+</div>

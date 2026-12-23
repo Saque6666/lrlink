@@ -1,0 +1,19 @@
+<h2>Consignments</h2>
+<p class="mut">Every load in one register. Search, filter and sort — the URL keeps your view, so a
+filtered list can be bookmarked or shared. Open a consignment for its full record, timeline and driver link.</p>
+<div class="toolbar">
+  <input type="search" id="q" placeholder="Search LR, customer, route, vehicle, goods…" aria-label="Search">
+  <select id="fStatus" aria-label="Status filter"><option value="">All statuses</option>
+    <option value="created">Created</option><option value="dispatched">Dispatched</option>
+    <option value="in_transit">In transit</option><option value="out_for_delivery">Out for delivery</option>
+    <option value="delivered">Delivered</option></select>
+  <select id="fPayment" aria-label="Payment filter"><option value="">All payments</option>
+    <option value="awaiting_pod">Awaiting POD</option><option value="due">Due</option>
+    <option value="due_soon">Due soon</option><option value="overdue">Overdue</option><option value="paid">Paid</option></select>
+  <select id="fSort" aria-label="Sort"><option value="newest">Newest first</option><option value="oldest">Oldest first</option>
+    <option value="amount_desc">Amount ↓</option><option value="amount_asc">Amount ↑</option><option value="due">Payment due date</option></select>
+  <button class="btn ghost" type="button" id="exportBtn">Export CSV</button>
+  <a class="btn" href="/consignments/new">+ New consignment</a>
+</div>
+<p class="mut" id="resultCount"></p>
+<div id="list"></div>

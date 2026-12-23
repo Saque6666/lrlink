@@ -1,14 +1,19 @@
-// LRLink v2 server — zero deps, binds localhost by default.
+// LRLink v3 server — zero deps, binds localhost by default.
+// Multi-page application: each module is its own clean-URL route, its own
+// view file (public/pages/*.html) and its own script (public/js/*.js),
+// composed server-side into the shared layout (src/layout.mjs).
 // Operator API: set LRLINK_TOKEN to require header `x-lrlink-token`.
-// Driver link (/d/:token) is token-scoped to one trip, milestones only.
+// Driver link (/driver/:token, legacy /d/:token) is token-scoped to one
+// trip, milestones only.
 import { createServer } from 'node:http';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, extname } from 'node:path';
 import { Store, ValidationError, publicView, driverView, paymentState, ewayAlert, filterConsignments, toCsv } from './core.mjs';
 import { renderAll, waLink } from './templates.mjs';
+import { renderAppPage, renderSitePage, VERSION } from './layout.mjs';
 
-export const VERSION = '2.0.0';
+export { VERSION };
 const here = dirname(fileURLToPath(import.meta.url));
 const json = (res, code, body) => { res.writeHead(code, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); res.end(JSON.stringify(body)); };
 const body = (req) => new Promise((resolve, reject) => {
@@ -17,8 +22,9 @@ const body = (req) => new Promise((resolve, reject) => {
 });
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.webmanifest': 'application/manifest+json; charset=utf-8', '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml' };
-const STATIC = new Set(['/app.js', '/styles.css', '/manifest.webmanifest', '/sw.js', '/offline.html',
+const STATIC = new Set(['/app.js', '/styles.css', '/manifest.webmanifest', '/sw.js',
   '/icons/icon-192.png', '/icons/icon-512.png', '/icons/maskable-512.png', '/icons/apple-touch-icon.png', '/icons/favicon-32.png']);
+const isStatic = (p) => STATIC.has(p) || /^\/js\/[a-z][a-z-]*\.js$/.test(p);
 function serveStatic(res, p) {
   const file = join(here, '..', 'public', p);
   if (!existsSync(file)) return json(res, 404, { error: 'not found' });
@@ -28,7 +34,64 @@ function serveStatic(res, p) {
   if (p === '/sw.js') headers['service-worker-allowed'] = '/';
   res.writeHead(200, headers); return res.end(readFileSync(file));
 }
-const page = (name) => readFileSync(join(here, '..', 'public', name), 'utf8');
+const view = (name) => readFileSync(join(here, '..', 'public', 'pages', name), 'utf8');
+const html = (res, code, bodyHtml) => {
+  res.writeHead(code, { 'content-type': MIME['.html'], 'cache-control': 'no-cache' });
+  return res.end(bodyHtml);
+};
+const redirect = (res, to) => { res.writeHead(301, { location: to }); return res.end(); };
+
+// Route map: path -> module page. `active` drives sidebar/bottom-nav state.
+export const PAGES = {
+  '/': { file: 'landing.html', script: 'landing.js', site: true, active: 'landing',
+    title: 'Consignment, POD & Payment', description: 'Track consignments, capture proof of delivery, and get paid on time. Installable PWA for freight operators anywhere.' },
+  '/dashboard': { file: 'dashboard.html', script: 'dashboard.js', active: 'dashboard',
+    title: 'Dashboard', description: 'LRLink control tower: KPIs, pipeline, alerts and recent consignments.',
+    breadcrumb: [{ label: 'Dashboard' }] },
+  '/consignments': { file: 'consignments.html', script: 'consignments.js', active: 'consignments',
+    title: 'Consignments', description: 'Search, filter, sort and export every consignment.',
+    breadcrumb: [{ label: 'Dashboard', href: '/dashboard' }, { label: 'Consignments' }] },
+  '/consignments/new': { file: 'consignment-new.html', script: 'consignment-new.js', active: 'new',
+    title: 'New consignment', description: 'Create a consignment and get a no-app driver link.',
+    breadcrumb: [{ label: 'Consignments', href: '/consignments' }, { label: 'New consignment' }] },
+  '/tracking': { file: 'tracking.html', script: 'tracking.js', active: 'tracking',
+    title: 'Tracking', description: 'Live milestone pipeline from driver links. Milestones only, never live GPS.',
+    breadcrumb: [{ label: 'Dashboard', href: '/dashboard' }, { label: 'Tracking' }] },
+  '/pod': { file: 'pod.html', script: 'pod.js', active: 'pod',
+    title: 'Proof of delivery', description: 'Consignments awaiting POD; recording POD starts the payment clock.',
+    breadcrumb: [{ label: 'Dashboard', href: '/dashboard' }, { label: 'Proof of delivery' }] },
+  '/payments': { file: 'payments.html', script: 'payments.js', active: 'payments',
+    title: 'Payments / Receivables', description: 'Open receivables with aging, overdue first, printable statements.',
+    breadcrumb: [{ label: 'Dashboard', href: '/dashboard' }, { label: 'Payments / Receivables' }] },
+  '/customers': { file: 'customers.html', script: 'customers.js', active: 'customers',
+    title: 'Customers', description: 'Invoiced, outstanding, overdue and paid per customer.',
+    breadcrumb: [{ label: 'Dashboard', href: '/dashboard' }, { label: 'Customers' }] },
+  '/reports': { file: 'reports.html', script: 'reports.js', active: 'reports',
+    title: 'Reports / Analytics', description: 'Collection rate, POD-to-payment days, top routes and customers.',
+    breadcrumb: [{ label: 'Dashboard', href: '/dashboard' }, { label: 'Reports / Analytics' }] },
+  '/driver': { file: 'driver.html', script: 'driver.js', active: 'driver',
+    title: 'Driver links', description: 'No-app, trip-limited milestone and POD links for drivers.',
+    breadcrumb: [{ label: 'Dashboard', href: '/dashboard' }, { label: 'Driver links' }] },
+  '/settings': { file: 'settings.html', script: 'settings.js', active: 'settings',
+    title: 'Settings', description: 'Install LRLink, preferences, offline queue and storage notes.',
+    breadcrumb: [{ label: 'Dashboard', href: '/dashboard' }, { label: 'Settings' }] },
+  '/help': { file: 'help.html', script: 'help.js', active: 'help',
+    title: 'Help', description: 'How LRLink works, module guide, offline behaviour and honest limits.',
+    breadcrumb: [{ label: 'Dashboard', href: '/dashboard' }, { label: 'Help' }] },
+  '/offline': { file: 'offline.html', script: null, active: 'dashboard',
+    title: 'Offline', description: 'LRLink offline — queued updates sync on reconnect.',
+    breadcrumb: [{ label: 'Dashboard', href: '/dashboard' }, { label: 'Offline' }] },
+};
+const DETAIL_PAGE = { file: 'consignment-detail.html', script: 'consignment-detail.js', active: 'consignments',
+  title: 'Consignment detail', description: 'Consignment timeline, proof of delivery, payment state and driver link.',
+  breadcrumb: [{ label: 'Consignments', href: '/consignments' }, { label: 'Consignment' }] };
+const DRIVER_TRIP_PAGE = { file: 'driver-trip.html', script: 'driver-trip.js', active: 'driver',
+  title: 'Driver update', description: 'Driver milestone and proof-of-delivery update. No app needed, milestones only.',
+  breadcrumb: [{ label: 'Driver links', href: '/driver' }, { label: 'Driver update' }] };
+function servePage(res, def, code = 200) {
+  const body = view(def.file);
+  return html(res, code, def.site ? renderSitePage({ ...def, body }) : renderAppPage({ ...def, body }));
+}
 
 export function createApp({ dataFile = process.env.LRLINK_DATA || (process.env.VERCEL ? '/tmp/lrlink-consignments.json' : join(here, '..', 'data', 'consignments.json')) } = {}) {
   let store = new Store();
@@ -41,10 +104,19 @@ export function createApp({ dataFile = process.env.LRLINK_DATA || (process.env.V
       const proto = req.headers['x-forwarded-proto'] || 'http';
       const base = `${proto}://${req.headers.host || '127.0.0.1:8787'}`;
 
-      if ((p === '/' || p === '/index.html') && req.method === 'GET') { res.writeHead(200, { 'content-type': MIME['.html'], 'cache-control': 'no-cache' }); return res.end(page('index.html')); }
-      if (p.startsWith('/d/') && req.method === 'GET') { res.writeHead(200, { 'content-type': MIME['.html'], 'cache-control': 'no-cache' }); return res.end(page('driver.html')); }
-      if (STATIC.has(p) && req.method === 'GET') return serveStatic(res, p);
-      if (p === '/api/health') return json(res, 200, { ok: true, service: 'lrlink', version: VERSION, wedge: 'POD-to-payment', pwa: true });
+      // --- multi-page routes (clean URLs, one view file per module) ---
+      if (req.method === 'GET') {
+        if (p === '/index.html') return redirect(res, '/');
+        if (p === '/offline.html') return redirect(res, '/offline');
+        if (p.length > 1 && p.endsWith('/')) return redirect(res, p.slice(0, -1));
+        if (PAGES[p]) return servePage(res, PAGES[p]);
+        if (/^\/consignments\/[^/]+$/.test(p)) return servePage(res, DETAIL_PAGE);
+        if (/^\/(driver|d)\/[^/]+$/.test(p)) return servePage(res, DRIVER_TRIP_PAGE);
+        if (isStatic(p)) return serveStatic(res, p);
+      }
+      if (p === '/api/health') return json(res, 200, { ok: true, service: 'lrlink', version: VERSION,
+        wedge: 'POD-to-payment', pwa: true, architecture: 'multi-page',
+        routes: [...Object.keys(PAGES), '/consignments/:id', '/driver/:token'] });
 
       const dm = p.match(/^\/api\/driver\/([^/]+)(\/milestone|\/pod)?$/);
       if (dm) {
@@ -65,7 +137,7 @@ export function createApp({ dataFile = process.env.LRLINK_DATA || (process.env.V
       }
       if (p === '/api/consignments' && req.method === 'POST') {
         const c = store.create(await body(req)); save();
-        return json(res, 201, { ...publicView(c), driverLink: `${base}/d/${c.driverToken}` });
+        return json(res, 201, { ...publicView(c), driverLink: `${base}/driver/${c.driverToken}` });
       }
       if (p === '/api/analytics' && req.method === 'GET') return json(res, 200, store.analytics());
       if (p === '/api/customers' && req.method === 'GET') return json(res, 200, { customers: store.customers() });
@@ -99,10 +171,10 @@ export function createApp({ dataFile = process.env.LRLINK_DATA || (process.env.V
       const m = p.match(/^\/api\/consignments\/([^/]+)(\/milestone|\/pod|\/paid|\/messages)?$/);
       if (m) {
         const id = decodeURIComponent(m[1]);
-        if (req.method === 'GET' && !m[2]) { const c = store.get(id); return json(res, 200, { ...publicView(c), driverLink: `${base}/d/${c.driverToken}` }); }
+        if (req.method === 'GET' && !m[2]) { const c = store.get(id); return json(res, 200, { ...publicView(c), driverLink: `${base}/driver/${c.driverToken}` }); }
         if (req.method === 'GET' && m[2] === '/messages') {
           const c = store.get(id); const ps = paymentState(c); const ea = ewayAlert(c);
-          const msgs = renderAll(c, { driverLinkUrl: `${base}/d/${c.driverToken}`, daysOverdue: ps.daysOverdue, hoursLeft: ea?.hoursLeft ?? 24 });
+          const msgs = renderAll(c, { driverLinkUrl: `${base}/driver/${c.driverToken}`, daysOverdue: ps.daysOverdue, hoursLeft: ea?.hoursLeft ?? 24 });
           return json(res, 200, { lrNumber: c.lrNumber, messages: msgs,
             waLinks: { driver: waLink(c.driverPhone, msgs.driverLink.en), buyerPayment: waLink(c.buyerPhone, msgs.paymentReminder.en) },
             note: 'Operator sends manually to opted-in parties only. LRLink does not auto-send messages.' });
@@ -112,6 +184,10 @@ export function createApp({ dataFile = process.env.LRLINK_DATA || (process.env.V
         if (req.method === 'POST' && m[2] === '/pod') { const c = store.recordPod(id, b); save(); return json(res, 200, publicView(c)); }
         if (req.method === 'POST' && m[2] === '/paid') { const c = store.markPaid(id, b); save(); return json(res, 200, publicView(c)); }
       }
+      if (req.method === 'GET' && !p.startsWith('/api/'))
+        return servePage(res, { file: 'not-found.html', script: null, active: 'dashboard',
+          title: 'Page not found', description: 'That LRLink module does not exist.',
+          breadcrumb: [{ label: 'Dashboard', href: '/dashboard' }, { label: 'Not found' }] }, 404);
       return json(res, 404, { error: 'not found' });
     } catch (e) {
       return json(res, e instanceof ValidationError ? 400 : 500, { error: e.message });

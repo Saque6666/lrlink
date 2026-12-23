@@ -1,0 +1,23 @@
+<h2>Driver links</h2>
+<p class="mut">Every consignment gets an unguessable, trip-limited driver link
+(<code>/driver/&lt;token&gt;</code>, legacy <code>/d/&lt;token&gt;</code> links keep working).
+The driver opens it from any messaging app — no account, no app install — taps each milestone
+(dispatched → in transit → out for delivery → delivered) and submits proof of delivery.
+The link shows only that trip: no amounts, no other customers, and milestones only — never live GPS.
+Links expire after 14 days.</p>
+<div class="card"><h3>Open a driver link you were sent</h3>
+  <form class="toolbar" id="driverOpenForm">
+    <input type="text" id="driverLinkInput" placeholder="Paste the full driver link, or just the token" aria-label="Driver link or token" style="flex:1;min-width:220px">
+    <button class="btn" type="submit">Open driver page</button>
+  </form>
+  <p class="mut">Operators: get a fresh link from <a href="/consignments/new">New consignment</a> or from any
+  consignment's detail page in <a href="/consignments">Consignments</a>.</p>
+</div>
+<div class="card"><h3>What the driver sees</h3>
+  <ol class="steps">
+    <li>Consignment number, route, vehicle and current status.</li>
+    <li>Big milestone buttons; updates queue on the phone if offline and send on reconnect.</li>
+    <li>A proof-of-delivery form: receiver name, photo reference, condition.</li>
+  </ol>
+  <p class="mut">Submitting POD marks the consignment delivered and starts the operator's payment clock.</p>
+</div>

@@ -1,4 +1,4 @@
-// LRLink v2 core — pure, zero-dependency, testable.
+// LRLink v3 core — pure, zero-dependency, testable.
 // Wedge: shipper-side POD-to-payment + document-expiry alerts, for
 // freight operators anywhere. Driver link = milestones only, no live GPS.
 import { randomBytes, randomUUID } from 'node:crypto';

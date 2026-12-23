@@ -1,5 +1,5 @@
 {
-  "description": "LRLink v2: installable PWA for consignments, proof of delivery and POD-to-payment receivables. Zero dependencies.",
+  "description": "LRLink v3: multi-page PWA for consignments, tracking, proof of delivery and POD-to-payment receivables. Zero dependencies.",
   "engines": {
     "node": ">=18"
   },
@@ -10,5 +10,5 @@
     "test": "node --test test/*.test.mjs"
   },
   "type": "module",
-  "version": "2.0.0"
+  "version": "3.0.0"
 }

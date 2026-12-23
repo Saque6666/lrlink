@@ -1,0 +1,30 @@
+<h2>New consignment</h2>
+<p class="mut">You get a no-app driver link to send on any messaging app. The driver taps milestones
+and submits proof of delivery — no account, no GPS. Recording POD starts the payment clock.</p>
+<form class="grid" id="createForm">
+  <label>Consignment / LR number *<input name="lrNumber" required placeholder="LR-1001"></label>
+  <label>Invoice number<input name="invoiceNumber" placeholder="INV-42"></label>
+  <label>Shipper *<input name="shipper" required placeholder="Your company"></label>
+  <label>Customer *<input name="buyer" required placeholder="Customer company"></label>
+  <label>Customer phone (with country code)<input name="buyerPhone" placeholder="+1 415 555 0142"></label>
+  <label>Carrier / transporter<input name="transporter"></label>
+  <label>Driver name<input name="driverName"></label>
+  <label>Driver phone (with country code)<input name="driverPhone" placeholder="+44 20 7946 0958"></label>
+  <label>Vehicle<input name="vehicleNumber" placeholder="TRK-4821"></label>
+  <label>Origin *<input name="origin" required placeholder="Rotterdam"></label>
+  <label>Destination *<input name="destination" required placeholder="Hamburg"></label>
+  <label>Goods<input name="goods" placeholder="Machine parts, 40 cartons"></label>
+  <label>Invoice amount *<input name="amount" type="number" step="any" min="0" required></label>
+  <label>Currency<select name="currency"><option>USD</option><option>EUR</option><option>GBP</option><option>AED</option><option>SGD</option><option>AUD</option><option>INR</option><option>JPY</option><option>CNY</option><option>CHF</option><option>CAD</option><option>ZAR</option></select></label>
+  <label>Payment terms (days from POD)<input name="paymentTermsDays" type="number" value="15" min="0"></label>
+  <label>Priority<select name="priority"><option>standard</option><option>express</option><option>critical</option></select></label>
+  <label>Packages<input name="packages" type="number" min="0"></label>
+  <label>Weight (kg)<input name="weightKg" type="number" step="any" min="0"></label>
+  <label>Expected delivery<input name="expectedDeliveryAt" type="datetime-local"></label>
+  <label>Transport document no.<input name="docNumber" placeholder="Optional"></label>
+  <label>Distance km (document-expiry estimate)<input name="docDistanceKm" type="number" min="0"></label>
+  <label>Reference<input name="reference" placeholder="PO / booking ref"></label>
+  <label>Notes<input name="notes"></label>
+  <div><button class="btn" type="submit" style="margin-top:22px">Create + driver link</button></div>
+</form>
+<div id="createOut"></div>

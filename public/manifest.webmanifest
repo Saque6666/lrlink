@@ -1,1 +1,84 @@
-{"background_color":"#0b1220","categories":["business","productivity","utilities"],"description":"Track consignments, capture proof of delivery, and get paid on time. Driver milestone links, receivables aging, and analytics for freight operators anywhere.","display":"standalone","icons":[{"purpose":"any","sizes":"192x192","src":"/icons/icon-192.png","type":"image/png"},{"purpose":"any","sizes":"512x512","src":"/icons/icon-512.png","type":"image/png"},{"purpose":"maskable","sizes":"512x512","src":"/icons/maskable-512.png","type":"image/png"}],"id":"/","lang":"en","name":"LRLink — Consignment & POD-to-Payment","orientation":"any","scope":"/","short_name":"LRLink","shortcuts":[{"icons":[{"sizes":"192x192","src":"/icons/icon-192.png"}],"name":"New consignment","url":"/#create"},{"icons":[{"sizes":"192x192","src":"/icons/icon-192.png"}],"name":"Payments due","url":"/#payments"},{"icons":[{"sizes":"192x192","src":"/icons/icon-192.png"}],"name":"Reports","url":"/#reports"}],"start_url":"/?source=pwa","theme_color":"#0a5ac8"}
+{
+  "background_color": "#0b1220",
+  "categories": [
+    "business",
+    "productivity",
+    "utilities"
+  ],
+  "description": "Track consignments, capture proof of delivery, and get paid on time. Driver milestone links, receivables aging, and analytics for freight operators anywhere.",
+  "display": "standalone",
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "/icons/icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "/icons/icon-512.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "512x512",
+      "src": "/icons/maskable-512.png",
+      "type": "image/png"
+    }
+  ],
+  "id": "/dashboard",
+  "lang": "en",
+  "name": "LRLink \u2014 Consignment & POD-to-Payment",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "LRLink",
+  "shortcuts": [
+    {
+      "name": "New consignment",
+      "short_name": "New",
+      "url": "/consignments/new",
+      "icons": [
+        {
+          "sizes": "192x192",
+          "src": "/icons/icon-192.png"
+        }
+      ]
+    },
+    {
+      "name": "Tracking",
+      "short_name": "Tracking",
+      "url": "/tracking",
+      "icons": [
+        {
+          "sizes": "192x192",
+          "src": "/icons/icon-192.png"
+        }
+      ]
+    },
+    {
+      "name": "Payments due",
+      "short_name": "Payments",
+      "url": "/payments",
+      "icons": [
+        {
+          "sizes": "192x192",
+          "src": "/icons/icon-192.png"
+        }
+      ]
+    },
+    {
+      "name": "Reports",
+      "short_name": "Reports",
+      "url": "/reports",
+      "icons": [
+        {
+          "sizes": "192x192",
+          "src": "/icons/icon-192.png"
+        }
+      ]
+    }
+  ],
+  "start_url": "/dashboard",
+  "theme_color": "#0a5ac8"
+}
