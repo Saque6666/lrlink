@@ -4,7 +4,7 @@
 // distinct from sister products. Every module is its own route/view/script;
 // this file owns sidebar, app header (search, notifications, profile),
 // public header, full footer, onboarding, dialog and toast.
-export const VERSION = '4.1.1';
+export const VERSION = '4.2.0';
 export const BRAND = { name: 'LRLink', tagline: 'Consignment · Proof of delivery · Payment',
   navy: '#0b1f3a', amber: '#f59e0b', owner: 'Mohammed Saque N' };
 
@@ -42,6 +42,7 @@ export const MODULES = [
     { key: 'driver', href: '/driver', icon: 'link', label: 'Driver links' },
   ] },
   { group: 'Finance', items: [
+    { key: 'receivables', href: '/receivables', icon: 'chart', label: 'Verified Receivables' },
     { key: 'payments', href: '/payments', icon: 'money', label: 'Payments / Receivables' },
     { key: 'customers', href: '/customers', icon: 'users', label: 'Customers' },
     { key: 'reports', href: '/reports', icon: 'chart', label: 'Reports / Analytics' },
@@ -186,7 +187,7 @@ export function siteFooter() {
     <nav aria-label="Product"><h4>Product</h4>
       <a href="/dashboard">Dashboard</a><a href="/consignments">Consignments</a>
       <a href="/tracking">Tracking</a><a href="/pod">Proof of delivery</a>
-      <a href="/payments">Payments</a><a href="/reports">Reports</a></nav>
+      <a href="/receivables">Verified Receivables</a><a href="/payments">Payments</a><a href="/reports">Reports</a></nav>
     <nav aria-label="Workspace"><h4>Workspace</h4>
       <a href="/consignments/new">New consignment</a><a href="/customers">Customers</a>
       <a href="/driver">Driver links</a><a href="/notifications">Notifications</a>

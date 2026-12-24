@@ -1,0 +1,18 @@
+<h2>Verified Receivables</h2>
+<p class="mut">Proof an invoice is real, delivered, document-consistent and undisputed — so it gets paid faster or routed to a finance partner.
+Score = invoice (15) + proof of delivery (30) + document consistency from ExportDoc (25) + buyer acceptance (20) + undisputed (10).</p>
+<div class="card"><b>Honest limit:</b> this is a verification/readiness score. LRLink does not lend, discount invoices, or guarantee payment or finance approval.
+Document check: run it in <a href="https://exportdoc-copilot.vercel.app/check" target="_blank" rel="noopener">ExportDoc Copilot</a>, then record the score here.</div>
+<div class="toolbar">
+  <select id="fRoute" aria-label="Route filter">
+    <option value="">All routes</option><option value="finance_ready">Finance-ready</option>
+    <option value="buyer_acceptance">Get buyer acceptance</option><option value="fix_documents">Fix documents</option>
+    <option value="awaiting_pod">Awaiting POD</option><option value="resolve_dispute">Resolve dispute</option>
+    <option value="escalate_overdue">Verified but overdue</option><option value="collect_direct">Collect direct</option>
+    <option value="paid_closed">Paid</option>
+  </select>
+  <button class="btn ghost" type="button" id="seedBtn">Load sample data</button>
+  <button class="btn ghost" type="button" id="refreshBtn">Refresh</button>
+</div>
+<div class="kpis" id="vrKpis"></div>
+<div id="vrList"><div class="skeleton" aria-hidden="true"></div><p class="mut">Scoring receivables…</p></div>

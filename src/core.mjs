@@ -39,6 +39,52 @@ export function paymentState(c, now = new Date()) {
   return { state: 'due', daysToDue, daysOverdue: 0, outstanding: c.amount };
 }
 
+
+// ---- Verified Receivable (LRLink + ExportDoc merge) ----
+// Proof an invoice is real, delivered (POD), document-consistent and
+// undisputed, so it can be collected direct or routed to a finance
+// partner. LRLink does NOT lend, discount or guarantee payment.
+export function normalizeDocumentCheck(input) {
+  if (!input) return null;
+  const score = Math.max(0, Math.min(100, num(input.score ?? 0, 'documentCheck.score')));
+  return { score, errors: Math.max(0, Number(input.errors)||0), warnings: Math.max(0, Number(input.warnings)||0),
+    source: String(input.source || 'ExportDoc Copilot').slice(0,80),
+    checkedAt: input.checkedAt ? iso(input.checkedAt,'documentCheck.checkedAt') : new Date().toISOString(),
+    summary: input.summary ? String(input.summary).slice(0,300) : null };
+}
+export function verifiedReceivable(c, now = new Date()) {
+  const ps = paymentState(c, now);
+  const parts = [];
+  const add=(key,label,max,got,ok,fix)=>parts.push({key,label,max,got,ok,fix:ok?null:fix});
+  add('invoice','Invoice identified',15,c.invoiceNumber&&c.amount>0?15:(c.amount>0?7:0),!!(c.invoiceNumber&&c.amount>0),'Add invoice number and amount');
+  add('pod','Proof of delivery',30,c.pod?(c.pod.photoRef?30:24):0,!!c.pod,'Record POD with receiver + photo reference');
+  const dc=c.documentCheck;
+  add('documents','Document consistency (invoice/packing/BL)',25,dc?Math.round(dc.score/100*25):(c.ewayBill?.number?8:0),!!dc&&dc.score>=80&&dc.errors===0,'Run ExportDoc check; fix mismatches to score 80+ with 0 errors');
+  add('acceptance','Buyer acceptance',20,c.buyerAcceptedAt?20:0,!!c.buyerAcceptedAt,'Get buyer acceptance of delivery + invoice');
+  add('undisputed','Undisputed',10,c.dispute?.open?0:10,!c.dispute?.open,'Resolve open dispute');
+  let score=parts.reduce((a,p)=>a+p.got,0);
+  if(c.pod?.condition && c.pod.condition!=='good') score-=10;
+  if(ps.state==='overdue') score-=Math.min(15, ps.daysOverdue);
+  score=Math.max(0,Math.min(100,score));
+  const blockers=parts.filter(p=>!p.ok).map(p=>p.fix);
+  if(c.pod?.condition && c.pod.condition!=='good') blockers.push(`POD condition is ${c.pod.condition} — resolve shortage/damage claim`);
+  let route, routeLabel, nextAction;
+  if(ps.state==='paid'){route='paid_closed';routeLabel='Paid — closed';nextAction='Archive evidence pack';}
+  else if(c.dispute?.open){route='resolve_dispute';routeLabel='Resolve dispute first';nextAction='Resolve dispute before collection or finance routing';}
+  else if(!c.pod){route='awaiting_pod';routeLabel='Awaiting POD';nextAction='Get POD from driver/receiver';}
+  else if(!dc||dc.score<80||dc.errors>0){route='fix_documents';routeLabel='Fix documents';nextAction='Fix document mismatches in ExportDoc, then re-check';}
+  else if(!c.buyerAcceptedAt){route='buyer_acceptance';routeLabel='Get buyer acceptance';nextAction='Send evidence pack to buyer for acceptance';}
+  else if(score>=80){route='finance_ready';routeLabel='Finance-ready verified receivable';nextAction='Route evidence pack to finance partner or collect direct at due date';}
+  else {route='collect_direct';routeLabel='Collect direct';nextAction='Chase payment direct; improve evidence before finance routing';}
+  if(ps.state==='overdue' && route==='finance_ready'){route='escalate_overdue';routeLabel='Verified but overdue — escalate';nextAction='Escalate to buyer finance; finance partner may price delay risk';}
+  return { score, grade: score>=85?'A':score>=70?'B':score>=50?'C':'D',
+    readiness: route==='finance_ready'?'finance_ready':score>=70?'nearly_ready':'not_ready',
+    route, routeLabel, nextAction, blockers, parts,
+    evidence:{invoiceNumber:c.invoiceNumber||null,amount:c.amount,currency:c.currency||'USD',
+      pod:!!c.pod,podPhoto:!!c.pod?.photoRef,documentScore:dc?.score??null,documentErrors:dc?.errors??null,
+      buyerAcceptedAt:c.buyerAcceptedAt||null,disputeOpen:!!c.dispute?.open,paymentState:ps.state,dueDate:c.payment?.dueDate||null},
+    disclaimer:'Verification/readiness score only. LRLink does not lend, discount invoices, or guarantee payment or finance approval.' };
+}
 export class Store {
   constructor() { this.items = new Map(); }
   list() { return [...this.items.values()].sort((a, b) => b.createdAt.localeCompare(a.createdAt)); }
@@ -90,6 +136,12 @@ export class Store {
       freight: input.freight === undefined ? null : num(input.freight, 'freight'),
       paymentTermsDays: input.paymentTermsDays === undefined ? 15 : num(input.paymentTermsDays, 'paymentTermsDays'),
       ewayBill,
+      tenantId: input.tenantId ? String(input.tenantId).slice(0,64) : 'pilot',
+      documentCheck: normalizeDocumentCheck(input.documentCheck),
+      buyerAcceptedAt: input.buyerAcceptedAt ? iso(input.buyerAcceptedAt,'buyerAcceptedAt') : null,
+      buyerAcceptedBy: input.buyerAcceptedBy || null,
+      dispute: input.dispute?.open ? {open:true,reason:String(input.dispute.reason||'').slice(0,300),openedAt:new Date(now).toISOString(),resolvedAt:null} : {open:false,reason:null,openedAt:null,resolvedAt:null},
+      audit: [{at:now.toISOString(),event:'created',by:'operator'}],
       status: 'created',
       milestones: [{ status: 'created', at: now.toISOString(), by: 'operator', note: null }],
       pod: null,
@@ -149,6 +201,25 @@ export class Store {
     return c;
   }
 
+
+  _audit(c,event,by='operator',detail=null){ (c.audit ||= []).push({at:new Date().toISOString(),event,by,detail}); c.updatedAt=new Date().toISOString(); }
+  setDocumentCheck(id,input={}){ const c=this.get(id); c.documentCheck=normalizeDocumentCheck({...input,score:input.score}); this._audit(c,'document_check','operator',`score ${c.documentCheck.score}`); return c; }
+  buyerAccept(id,input={}){ const c=this.get(id); if(!c.pod) throw new ValidationError('buyer acceptance requires POD first');
+    c.buyerAcceptedAt=input.acceptedAt?iso(input.acceptedAt,'acceptedAt'):new Date().toISOString();
+    c.buyerAcceptedBy=input.acceptedBy?String(input.acceptedBy).slice(0,120):c.buyer; this._audit(c,'buyer_accepted','operator',c.buyerAcceptedBy); return c; }
+  setDispute(id,input={}){ const c=this.get(id);
+    if(input.open===false){ c.dispute={open:false,reason:c.dispute?.reason||null,openedAt:c.dispute?.openedAt||null,resolvedAt:new Date().toISOString()}; this._audit(c,'dispute_resolved'); }
+    else { c.dispute={open:true,reason:req(input.reason,'dispute.reason').slice(0,300),openedAt:new Date().toISOString(),resolvedAt:null}; this._audit(c,'dispute_opened','operator',c.dispute.reason); }
+    return c; }
+  receivables(now=new Date()){ const rows=this.list().map(c=>({consignment:publicView(c,now),verified:verifiedReceivable(c,now)}))
+      .sort((a,b)=>b.verified.score-a.verified.score);
+    const open=rows.filter(r=>r.verified.route!=='paid_closed');
+    return { summary:{ total:rows.length, financeReady:open.filter(r=>r.verified.route==='finance_ready').length,
+      financeReadyAmount:open.filter(r=>r.verified.route==='finance_ready').reduce((a,r)=>a+r.consignment.amount,0),
+      nearlyReady:open.filter(r=>r.verified.readiness==='nearly_ready').length,
+      blocked:open.filter(r=>r.verified.readiness==='not_ready').length,
+      avgScore:rows.length?Math.round(rows.reduce((a,r)=>a+r.verified.score,0)/rows.length):0 },
+      receivables:rows }; }
   summary(now = new Date()) {
     const all = this.list();
     const s = { total: all.length, awaitingPod: 0, dueSoon: 0, overdue: 0, paid: 0,
@@ -213,7 +284,7 @@ export class Store {
 
 export function publicView(c, now = new Date()) {
   const { driverToken, ...rest } = c; // never leak driver token in list views
-  return { ...rest, paymentState: paymentState(c, now), ewayAlert: ewayAlert(c, now) };
+  return { ...rest, paymentState: paymentState(c, now), ewayAlert: ewayAlert(c, now), verifiedReceivable: verifiedReceivable(c, now) };
 }
 export function driverView(c) {
   // What the no-app link shows: this trip only, no amounts/other customers.
@@ -236,7 +307,7 @@ export function filterConsignments(rows, { q='', status='', payment='', sort='ne
 }
 const csvCell=v=>`"${String(v??'').replace(/"/g,'""')}"`;
 export function toCsv(rows, now=new Date()) {
-  const head=['LR','Invoice','Shipper','Customer','Origin','Destination','Vehicle','Driver','Status','Goods','Currency','Amount','POD receiver','POD at','Payment due','Payment state','Paid at','Payment reference','Document expiry'];
-  const lines=rows.map(c=>[c.lrNumber,c.invoiceNumber,c.shipper,c.buyer,c.origin,c.destination,c.vehicleNumber,c.driverName,c.status,c.goods,c.currency||'USD',c.amount,c.pod?.receiverName,c.pod?.receivedAt,c.payment?.dueDate,paymentState(c,now).state,c.payment?.paidAt,c.payment?.reference,c.ewayBill?.expiresAt].map(csvCell).join(','));
+  const head=['LR','Invoice','Shipper','Customer','Origin','Destination','Vehicle','Driver','Status','Goods','Currency','Amount','POD receiver','POD at','Payment due','Payment state','Paid at','Payment reference','Document expiry','Verified score','Verified route','Document check score','Buyer accepted'];
+  const lines=rows.map(c=>[c.lrNumber,c.invoiceNumber,c.shipper,c.buyer,c.origin,c.destination,c.vehicleNumber,c.driverName,c.status,c.goods,c.currency||'USD',c.amount,c.pod?.receiverName,c.pod?.receivedAt,c.payment?.dueDate,paymentState(c,now).state,c.payment?.paidAt,c.payment?.reference,c.ewayBill?.expiresAt,verifiedReceivable(c,now).score,verifiedReceivable(c,now).route,c.documentCheck?.score,c.buyerAcceptedAt].map(csvCell).join(','));
   return [head.map(csvCell).join(','),...lines].join('\n')+'\n';
 }

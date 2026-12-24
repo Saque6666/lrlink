@@ -1,13 +1,24 @@
-# LRLink v4.1 — Dispatch to Payment (Flagship Multi-Page PWA)
+# LRLink v4.2 — Verified Receivable (Flagship Multi-Page PWA)
 
 **Live:** https://lrlink.vercel.app · Zero-dependency Node, no build step.
 
 LRLink is for freight operators, shippers and dispatch desks anywhere:
 create a consignment, send the driver a no-app milestone link, capture
-proof of delivery (POD), and get paid on time. **The wedge is
-POD-to-payment** — the payment clock starts when POD is recorded, and
-the dashboard shows due-soon / overdue / receivables aging so you chase
-money, not phone calls. Multi-currency, generic global routes.
+proof of delivery (POD), and get paid on time. **The wedge is the verified receivable** (LRLink + ExportDoc merge):
+proof an invoice is real, delivered (POD), document-consistent
+(ExportDoc score) and undisputed, with buyer acceptance — scored
+0–100 at `/receivables` and routed: awaiting POD → fix documents →
+buyer acceptance → finance-ready / collect direct / escalate overdue.
+LRLink does not lend or guarantee payment. POD still starts the
+payment clock. Multi-currency, generic global routes.
+
+## v4.2: verified receivable
+- Score = invoice 15 + POD 30 + document consistency 25 + buyer
+  acceptance 20 + undisputed 10; grade A–D, blockers, next action.
+- APIs: `/api/receivables`, `/api/consignments/:id/receivable`,
+  `document-check`, `buyer-accept`, `dispute`, `/api/backup`.
+- Minimal backend slice: tenantId, audit trail, backup export;
+  set `LRLINK_TOKEN` before real customer data. Tests 28/28.
 
 Driver link = **milestones only. Never live GPS.**
 

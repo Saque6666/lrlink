@@ -4,20 +4,20 @@
 // silently). Mutations made offline are queued by the page in
 // localStorage and replayed explicitly — the SW never drops or
 // invents a write.
-const CACHE = 'lrlink-shell-v4.1.1';
+const CACHE = 'lrlink-shell-v4.2.0';
 // Every module route is precached so each page opens offline.
 // '/consignments/_detail' is the generic detail shell: served for any
 // /consignments/:id navigation while offline (the page script reads
 // the real id from the URL). '/driver/_trip' likewise shells /driver/:token.
 const SHELL = [
   '/', '/dashboard', '/consignments', '/consignments/new', '/consignments/_detail',
-  '/tracking', '/pod', '/payments', '/customers', '/reports', '/driver', '/driver/_trip',
+  '/tracking', '/pod', '/receivables', '/payments', '/customers', '/reports', '/driver', '/driver/_trip',
   '/settings', '/help', '/offline', '/notifications', '/profile',
   '/about', '/contact', '/privacy', '/terms',
   '/styles.css', '/manifest.webmanifest', '/logo.svg', '/favicon.svg',
   '/js/install-core.js', '/js/shared.js', '/js/landing.js', '/js/dashboard.js', '/js/consignments.js',
   '/js/consignment-new.js', '/js/consignment-detail.js', '/js/tracking.js',
-  '/js/pod.js', '/js/payments.js', '/js/customers.js', '/js/reports.js',
+  '/js/pod.js', '/js/receivables.js', '/js/payments.js', '/js/customers.js', '/js/reports.js',
   '/js/driver.js', '/js/driver-trip.js', '/js/settings.js', '/js/help.js',
   '/js/notifications.js', '/js/profile.js', '/js/contact.js', '/js/page.js',
   '/icons/icon-192.png', '/icons/icon-512.png', '/icons/maskable-512.png',

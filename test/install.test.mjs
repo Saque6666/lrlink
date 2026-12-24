@@ -141,6 +141,6 @@ test('HTTP: install-core + screenshots served, version consistent everywhere', a
     assert.ok(dash.indexOf('/js/install-core.js') < dash.indexOf('/js/shared.js'),
       'install-core loads before shared.js');
     const health = await (await fetch(baseUrl + '/api/health')).json();
-    assert.equal(health.version, '4.1.1');
+    assert.equal(health.version, '4.2.0');
   } finally { srv.close(); }
 });
