@@ -6,7 +6,7 @@ Consumer fraud-check has no moat as a PWA: free government tools (Chakshu/Sancha
 
 ## Freeze rules
 - No new features. Security/bug fixes only.
-- Keep live as free trust/SEO funnel + founder credibility; LinkedIn posts already point here.
+- Keep live as free trust/SEO funnel + brand credibility; LinkedIn posts already point here.
 - No paid marketing, no pilot recruitment, no family-alert provider spend.
 - Revisit ONLY if: B2B per-check API buyer appears (bank/insurer/employer), or verified-receivable gates pass and team capacity exists.
 - Honest claims stay: no scam-proof, no call listening, no chat reading.

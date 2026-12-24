@@ -4,7 +4,7 @@
 // silently). Mutations made offline are queued by the page in
 // localStorage and replayed explicitly — the SW never drops or
 // invents a write.
-const CACHE = 'lrlink-shell-v4.2.0';
+const CACHE = 'lrlink-shell-v4.2.1';
 // Every module route is precached so each page opens offline.
 // '/consignments/_detail' is the generic detail shell: served for any
 // /consignments/:id navigation while offline (the page script reads

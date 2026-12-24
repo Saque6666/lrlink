@@ -50,7 +50,7 @@ test('HTTP receivables + document-check/accept/dispute + backup + page',async()=
     assert.equal(backup.consignments.length,1);
     assert.match(await (await fetch(u+'/receivables')).text(),/Verified Receivables/);
     const health=await (await fetch(u+'/api/health')).json();
-    assert.equal(health.version,'4.2.0'); assert.equal(health.wedge,'verified-receivable');
+    assert.equal(health.version,'4.2.1'); assert.equal(health.wedge,'verified-receivable');
     assert.ok(health.routes.includes('/receivables'));
   } finally { srv.close(); }
 });

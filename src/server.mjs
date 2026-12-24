@@ -89,7 +89,7 @@ export const PAGES = {
     title: 'Profile', description: 'Your local LRLink operator profile. No account sign-in yet — stored on this device.',
     breadcrumb: [{ label: 'Dashboard', href: '/dashboard' }, { label: 'Profile' }] },
   '/about': { file: 'about.html', script: 'page.js', site: true, active: 'about',
-    title: 'About', description: 'About LRLink: dispatch-to-payment for freight operators, built by Mohammed Saque N.' },
+    title: 'About', description: 'About LRLink: dispatch-to-payment for freight operators, built by SAQUE.' },
   '/contact': { file: 'contact.html', script: 'contact.js', site: true, active: 'contact',
     title: 'Contact', description: 'Contact LRLink via GitHub, or compose a message to copy and send.' },
   '/privacy': { file: 'privacy.html', script: 'page.js', site: true, active: 'privacy',

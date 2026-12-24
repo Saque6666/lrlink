@@ -50,7 +50,7 @@ Flagship rebuild of the product chrome around the same engine:
   breadcrumbs, install, New consignment. Driver trip pages intentionally
   have none of this operator chrome.
 - **Footer everywhere** — Product / Workspace / Company / Legal columns,
-  © 2026 LRLink · Mohammed Saque N.
+  © 2026 LRLink · SAQUE.
 - **New pages** — `/about`, `/contact` (honest draft-and-copy + GitHub),
   `/privacy`, `/terms`, `/profile` (local profile, no account sign-in yet,
   labelled), `/notifications` (live overdue/due-soon/document/POD alerts

@@ -1,5 +1,5 @@
 # Verified Receivable — 90-Day Plan
-**Founder:** Mohammed Saque N · **Product:** LRLink (https://lrlink.vercel.app/receivables) + ExportDoc Copilot (https://exportdoc-copilot.vercel.app)
+**Owner:** SAQUE · **Product:** LRLink (https://lrlink.vercel.app/receivables) + ExportDoc Copilot (https://exportdoc-copilot.vercel.app)
 **Wedge:** Proof an invoice is real, delivered (POD), document-consistent and undisputed → paid faster / finance-ready. LRLink does not lend or guarantee payment.
 
 ## Decision (frozen)
