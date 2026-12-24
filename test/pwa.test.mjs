@@ -46,7 +46,7 @@ test('PWA manifest: installable, start_url /dashboard, module shortcuts, icons e
 
 test('service worker: precaches every page route, API network-only with explicit offline 503', () => {
   const sw = pub('sw.js');
-  assert.match(sw, /lrlink-shell-v4.1.0/);
+  assert.match(sw, /lrlink-shell-v4.1.1/);
   for (const [route] of ROUTES.filter(([r]) => !r.includes('some-') && !r.startsWith('/d/')))
     assert.ok(sw.includes(`'${route}'`), `SW precaches ${route}`);
   assert.match(sw, /\/consignments\/_detail/); // generic detail shell for /consignments/:id offline
@@ -146,7 +146,7 @@ test('HTTP v3: health version, static assets, analytics/customers/csv, seed, sea
     const health = await (await fetch(base + '/api/health')).json();
     assert.deepEqual([health.ok, health.version, health.pwa, health.architecture],
       [true, VERSION, true, 'multi-page']);
-    assert.equal(VERSION, '4.1.0');
+    assert.equal(VERSION, '4.1.1');
     assert.ok(health.routes.includes('/payments') && health.routes.includes('/consignments/:id'));
     const man = await fetch(base + '/manifest.webmanifest');
     assert.match(man.headers.get('content-type'), /manifest/);

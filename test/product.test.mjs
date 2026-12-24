@@ -6,7 +6,7 @@ import { createApp, VERSION, PAGES } from '../src/server.mjs';
 const pub = (f) => readFileSync(new URL(`../public/${f}`, import.meta.url), 'utf8');
 
 test('v4 brand: SVG route-link logo, favicon, Night Freight tokens', () => {
-  assert.equal(VERSION, '4.1.0');
+  assert.equal(VERSION, '4.1.1');
   const logo = pub('logo.svg');
   assert.match(logo, /<svg/); assert.match(logo, /#0b1f3a|#122c50/); assert.match(logo, /#f59e0b/);
   assert.ok(existsSync(new URL('../public/favicon.svg', import.meta.url)));
@@ -79,7 +79,7 @@ test('HTTP v4: new routes 200, footer/copyright, header chrome, driver trip stay
       '/js/profile.js', '/js/contact.js', '/js/page.js'])
       assert.equal((await fetch(base + asset)).status, 200, asset);
     const health = await (await fetch(base + '/api/health')).json();
-    assert.equal(health.version, '4.1.0');
+    assert.equal(health.version, '4.1.1');
     for (const r of ['/privacy', '/terms', '/contact', '/profile', '/notifications', '/about'])
       assert.ok(health.routes.includes(r), `health ${r}`);
   } finally { srv.close(); }

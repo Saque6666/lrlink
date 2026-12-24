@@ -4,7 +4,7 @@
 // distinct from sister products. Every module is its own route/view/script;
 // this file owns sidebar, app header (search, notifications, profile),
 // public header, full footer, onboarding, dialog and toast.
-export const VERSION = '4.1.0';
+export const VERSION = '4.1.1';
 export const BRAND = { name: 'LRLink', tagline: 'Consignment · Proof of delivery · Payment',
   navy: '#0b1f3a', amber: '#f59e0b', owner: 'Mohammed Saque N' };
 
@@ -126,12 +126,12 @@ const dialogAndToast = `
 
 function sidebar(active) {
   return `<nav class="side" aria-label="Main modules">
-  <a class="side-brand" href="/dashboard">${logoMark(38)}${wordmark('POD-to-payment')}</a>
+  <a class="side-brand" href="/dashboard">${logoMark(38)}${wordmark('by Mohammed Saque N')}</a>
 ${MODULES.map((g) => `  <div class="side-group">${g.group}</div>\n` +
     g.items.map((i) => `  <a href="${i.href}" data-nav="${i.key}"${i.key === active ? ' class="active" aria-current="page"' : ''}>${icon(i.icon)}<span>${i.label}</span>${i.key === 'notifications' ? '<span class="nav-badge" id="sideNotifBadge" hidden></span>' : ''}</a>`).join('\n')).join('\n')}
   <div class="side-foot">LRLink v${VERSION}<br>
   <a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a><br>
-  © 2026 LRLink</div>
+  © 2026 LRLink · Mohammed Saque N</div>
 </nav>`;
 }
 
@@ -165,7 +165,7 @@ const headerActions = `
     <button class="avatar-btn" id="profileBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Account menu">
       <span class="avatar" id="avatarInitials">LR</span><span class="avatar-name" id="avatarName">Operator</span></button>
     <div class="menu-panel" id="profilePanel" role="menu" hidden>
-      <div class="panel-head"><div><b id="profileMenuName">Operator</b><br><span class="mut" id="profileMenuSub">Local profile · no account sign-in yet</span></div></div>
+      <div class="panel-head"><div><b id="profileMenuName">Operator</b><br><span class="mut" id="profileMenuSub">Local profile · no account sign-in yet</span><br><span class="mut"><b>Founder:</b> Mohammed Saque N</span></div></div>
       <a role="menuitem" href="/profile">${icon('user', 17)} Profile</a>
       <a role="menuitem" href="/notifications">${icon('bell', 17)} Notifications</a>
       <a role="menuitem" href="/settings">${icon('gear', 17)} Settings</a>
@@ -180,6 +180,7 @@ export function siteFooter() {
     <div class="foot-brand">
       <a class="foot-logo" href="/">${logoMark(40)}${wordmark('POD-to-payment')}</a>
       <p>Consignments, driver milestone links, proof of delivery and receivables — for freight operators, shippers and dispatch desks anywhere.</p>
+      <p><b>Founded by Mohammed Saque N</b></p>
       <p class="mut">Driver links show milestones only, never live GPS.</p>
     </div>
     <nav aria-label="Product"><h4>Product</h4>
@@ -197,7 +198,7 @@ export function siteFooter() {
       <a href="/privacy">Privacy policy</a><a href="/terms">Terms of use</a></nav>
   </div>
   <div class="foot-base">
-    <span>© 2026 LRLink · Mohammed Saque N. All rights reserved.</span>
+    <span>© 2026 LRLink · Founded by Mohammed Saque N. All rights reserved.</span>
     <span>LRLink v${VERSION} · Night Freight</span>
   </div>
 </footer>`;
@@ -258,7 +259,7 @@ export function renderSitePage({ title, description, body, script, active = 'lan
 <body data-module="${esc(active)}">
 <a class="skip" href="#main">Skip to content</a>
 <header class="top site-top">
-  <a class="top-brand" href="/">${logoMark(38)}${wordmark('Consignment · POD · Payment')}</a>
+  <a class="top-brand" href="/">${logoMark(38)}${wordmark('by Mohammed Saque N · Consignment · POD · Payment')}</a>
   <div class="spacer"></div>
   <nav class="site-nav" id="siteNav" aria-label="Site">
     ${nav.map(([href, label]) => `<a href="${href}"${href === '/' + active || (active === 'landing' && href === '/') ? ' aria-current="page"' : ''}>${label}</a>`).join('')}
